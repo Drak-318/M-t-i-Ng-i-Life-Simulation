@@ -1,0 +1,24 @@
+name: Visual QA (development)
+on:
+  push:
+    branches: [upgrade/life-probability-20261205]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  world:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/world-visual-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-visual-regression
+          path: artifacts/world-visual.png
