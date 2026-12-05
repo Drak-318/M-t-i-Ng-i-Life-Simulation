@@ -12,7 +12,7 @@ browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle
 const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.addInitScript(()=>{window.__visualQA={samples:[],shader:'',draws:0};const P=WebGLRenderingContext.prototype;const old=P.shaderSource;P.shaderSource=function(shader,src){if(src.includes('gl_Position'))window.__visualQA.shader=src;return old.call(this,shader,src)};const draw=P.drawElements;P.drawElements=function(...args){window.__visualQA.draws++;return draw.apply(this,args)};});
-await page.goto('http://127.0.0.1:'+server.address().port+'/web.html?lifeEngine=1');
+await page.goto('http://127.0.0.1:'+server.address().port+'/web.html?lifeEngine=1&threeCharacters=0');
 await page.waitForFunction(()=>window.__lifeVisualBridge?.getSnapshot&&window.__visualQA.draws>1000,{timeout:30000});
 const qa=await page.evaluate(()=>({shader:window.__visualQA.shader,draws:window.__visualQA.draws,snapshot:window.__lifeVisualBridge.getSnapshot(),error:getComputedStyle(document.getElementById('error')).display,labels:[...document.querySelectorAll('.label')].map(e=>e.textContent)}));
 assert.ok(qa.shader.includes('gl_Position=uMVP*vec4(aPos,1.0)'));
