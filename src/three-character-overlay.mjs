@@ -45,7 +45,7 @@ export async function attachLifeCharacterOverlay(canvas,options={}){
  function frame(now){
   if(disposed)return;
   try{
-   const snap=bridge.getSnapshot();if(!snap?.meshes||!snap.view||!snap.projection){requestAnimationFrame(frame);return}
+   const snap=window.__lifeVisualBridge?.getSnapshot();if(!snap?.meshes||!snap.view||!snap.projection){requestAnimationFrame(frame);return}
    const delta=Math.min(Math.max((now-previous)/1000,0),.1);previous=now;
    camera.projectionMatrix.fromArray(snap.projection);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.matrixWorldInverse.fromArray(snap.view);camera.matrixWorld.copy(camera.matrixWorldInverse).invert();camera.matrix.copy(camera.matrixWorld);camera.position.setFromMatrixPosition(camera.matrixWorld);
    scene.background.set(snap.night?'#233b59':'#a9cce8');scene.fog.color.copy(scene.background);ambient.intensity=snap.night?.9:2;sun.intensity=snap.night?.4:2.5;
@@ -60,5 +60,5 @@ export async function attachLifeCharacterOverlay(canvas,options={}){
  // Draw one frame before the caller hides the procedural fallback.
  frame(performance.now());
  if(disposed)throw Error(window.__lifeThreeOverlayError||'First frame failed');
- return{actors,errors,scene,renderer,dispose,getWorldMeshCount:()=>slots.reduce((n,s)=>n+(s?.mesh.count||0),0)};
+ return{actors,errors,scene,renderer,camera,dispose,getWorldMeshCount:()=>slots.reduce((n,s)=>n+(s?.mesh.count||0),0)};
 }
