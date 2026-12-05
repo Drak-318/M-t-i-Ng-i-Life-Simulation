@@ -57,6 +57,8 @@ try {
   assert.ok(info.reports.every(x=>Math.abs(x.normalizedHeight-1.72)<0.03),'Both imported characters must be normalized to 1.72m');
   assert.ok(info.reports.every(x=>x.animationCount===3&&['idle','walk','run'].every(clip=>x.animationNames.some(name=>name.toLowerCase().includes(clip)))),'Both imported characters must ship idle, walk and run clips only');
   assert.deepEqual(errors,[],'Game overlay should not emit browser errors');
+  await page.mouse.move(740,410);await page.mouse.down();await page.mouse.move(890,430,{steps:8});await page.mouse.up();
+  await page.waitForFunction(()=>{const b=window.__lifeVisualBridge.getSnapshot(),c=window.__lifeThreeOverlay.camera.position;return Math.hypot(c.x-b.camera.x,c.y-b.camera.y,c.z-b.camera.z)<.3},null,{timeout:10000});
   fs.mkdirSync('artifacts',{recursive:true});
   await page.screenshot({path:'artifacts/game-three-character-overlay.png',fullPage:true});
   console.log('Game Three.js character overlay browser test: PASS');
