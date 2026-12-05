@@ -24,7 +24,7 @@ tired.mood = "tired";
 tired.needs.space = 0.95;
 tired.needs.attention = 0.9;
 const tiredScene = CS.interaction(tired, {stress: 10});
-assert.ok(tiredScene.text.includes("không gian riêng"));
+assert.ok(tiredScene.text.includes("công việc đang dang dở"));
 assert.equal(tiredScene.choices[0][1].trust, 2);
 assert.equal(tiredScene.choices[2][1].irritation, 3);
 assert.ok(scene.text !== tiredScene.text, "Character response should depend on mood and needs");
@@ -36,3 +36,8 @@ linh.energy = 1;
 CS.restore([linh,npc], saved);
 assert.notEqual(linh.energy, 1);
 console.log("Character System tests: PASS");
+
+assert.notEqual(CS.scheduleEntry(linh,1,10).location,"office");
+assert.equal(CS.scheduleEntry(linh,6,10).location,"office");
+const copy=CS.serialize([linh]);linh.relationship.trust=90;CS.restore([linh],copy);assert.equal(linh.relationship.trust,3);
+linh.relationship.trust=4;assert.equal(copy[0].relationship.trust,3);

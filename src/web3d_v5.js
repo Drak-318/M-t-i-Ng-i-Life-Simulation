@@ -48,7 +48,7 @@ function street(){
  for(let i=-3;i<=3;i++){draw(i*.48,.12,4.2,.20,.025,.72,[.88,.88,.82]);draw(i*.48,.12,-4.2,.20,.025,.72,[.88,.88,.82]);draw(4.2,.12,i*.48,.72,.025,.20,[.88,.88,.82]);draw(-4.2,.12,i*.48,.72,.025,.20,[.88,.88,.82]);}
  // sidewalk paving joints and street lamps
  for(let x=-32;x<=32;x+=8){draw(x,.105,3.35,.025,.018,.24,[.37,.38,.36]);draw(x,.105,-3.35,.025,.018,.24,[.37,.38,.36]);}
- for(let x=-30;x<=30;x+=15){draw(x,.10,5.1,.055,1.9,.055,[.18,.20,.21]);draw(x,.10,5.1,.42,.045,.20,[.18,.20,.21]);ellipsoid(x,2.05,5.1,.24,.08,.15,[.95,.82,.56]);}
+ for(let x=-30;x<=30;x+=15){draw(x,1.08,5.1,.055,1.08,.055,[.18,.20,.21]);draw(x,.10,5.1,.22,.045,.20,[.18,.20,.21]);draw(x,2.20,5.1,.25,.045,.08,[.18,.20,.21]);ellipsoid(x+.20,2.14,5.1,.18,.08,.15,[.95,.82,.56]);}
 }
 function vehicle(v){
  draw(v.x,.28,v.z,1.20,.25,.56,v.color);
@@ -63,8 +63,7 @@ function parkProps(){
  // curved paths, benches, flower beds and lamp posts
  for(let z=-24;z<=-12;z+=4)draw(20,.085,z,.32,.025,1.7,[.78,.72,.59]);
  for(let x=12;x<=28;x+=8){
-  draw(x,.22,-15,.95,.12,.28,[.42,.27,.16]);draw(x,.43,-15,.09,.10,.82,[.34,.22,.13]);
-  draw(x,.78,-15,.07,.32,.07,[.24,.25,.24]);
+  for(const dx of [-.68,.68]){draw(x+dx,.23,-15,.055,.23,.20,[.24,.25,.24]);draw(x+dx,.63,-14.77,.055,.34,.055,[.24,.25,.24]);}for(let i=0;i<4;i++)draw(x,.49,-15.24+i*.14,.95,.045,.06,[.42,.27,.16]);for(let i=0;i<3;i++)draw(x,.68+i*.12,-14.72,.95,.045,.045,[.42,.27,.16]);
  }
  for(let x=12;x<=28;x+=8)for(let z=-24;z<=-12;z+=6){ellipsoid(x,.22,z,.20,.22,.20,[.88,.48,.42]);ellipsoid(x+.4,.2,z+.2,.18,.20,.18,[.95,.72,.36]);}
 }
@@ -78,10 +77,10 @@ function showFatalError(reason){
 window.addEventListener("error",event=>showFatalError(event.error||event.message||"JavaScript runtime error"));
 window.addEventListener("unhandledrejection",event=>showFatalError(event.reason||"Unhandled promise rejection"));
 
-const DAYS=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"],SAVE="mot-doi-nguoi-web3d-v5";
+const DAYS=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"],LIFE_MODE=new URLSearchParams(location.search).get("lifeEngine")!=="0"&&!!window.LifeProbability,SAVE=LIFE_MODE?"mot-doi-nguoi-life-probability-v1":"mot-doi-nguoi-web3d-v5";
 let state={day:1,min:462,money:15000000,energy:82,stress:18,confidence:52,trust:0,affection:0,understanding:0,closeness:0,respect:0,hurt:0,memories:[],done:[]};
-let player={x:-26.2,z:14.0,yaw:0,walk:0,visualScale:1.55},destination=null,paused=false,last=performance.now(),anim=0;
-const keys=new Set();let dragging=false,movedMouse=false,lastMouse={x:0,y:0},camYaw=2.8,camPitch=.34,camDist=5.4;
+let player={x:-26.2,z:14.0,yaw:3.14159,walk:0,visualScale:1.55},destination=null,paused=false,last=performance.now(),anim=0;
+const keys=new Set();let dragging=false,movedMouse=false,lastMouse={x:0,y:0},camYaw=-1.57,camPitch=.34,camDist=9.5;
 const locations=[
 {id:"home",name:"Nhà Minh",x:-24,z:20,w:11,d:9,h:3.8,c:[.38,.50,.58],kind:"home",info:"Căn hộ của Minh."},
 {id:"office",name:"Văn phòng",x:24,z:19,w:14,d:9,h:4.5,c:[.30,.40,.48],kind:"office",info:"Nơi Minh làm việc."},
@@ -90,11 +89,13 @@ const locations=[
 {id:"shop",name:"Cửa hàng",x:2,z:-17,w:8,d:6,h:3.1,c:[.55,.46,.27],kind:"shop",info:"Mua đồ dùng hằng ngày."},
 {id:"restaurant",name:"Nhà hàng",x:3,z:18,w:8,d:6,h:3.4,c:[.48,.30,.30],kind:"restaurant",info:"Ăn uống và những cuộc gặp không được lên lịch."}
 ];
+const navigation=window.LifeWorld.createNavigation(locations);let routeSteps=[],travelSeconds=0;
 const CharacterSystem=window.CharacterSystem;
 if(!CharacterSystem)throw new Error("CharacterSystem chưa được tải.");
-const npcs=Array.from({length:12},(_,i)=>({...CharacterSystem.createBackgroundCharacter(i),x:-31+(i*11)%62,z:-26+(i*17)%52,yaw:0,visualScale:1.12,goal:["office","cafe","park","shop"][i%4],role:["đi làm","đi cà phê","đi dạo","mua đồ"][i%4],walk:0}));
+const npcs=Array.from({length:12},(_,i)=>({...CharacterSystem.createBackgroundCharacter(i),x:-31+(i*11)%62,z:-26+(i*17)%52,yaw:0,visualScale:.83,goal:["office","cafe","park","shop"][i%4],role:["đi làm","đi cà phê","đi dạo","mua đồ"][i%4],walk:0}));
 const linh={...CharacterSystem.createLinh(),x:-21.8,z:14.0,yaw:2.2,speed:.18,phase:4.1,visualScale:1.55,goal:"cafe",role:"công việc riêng",walk:0};
-player.visualScale=1.55;player.appearance={skin:[.78,.58,.46],hair:[.045,.05,.06],top:[.10,.12,.14],bottom:[.07,.08,.09],shoe:[.08,.09,.10],style:"short",height:1};
+player.visualScale=.88;linh.visualScale=.88;player.appearance={skin:[.78,.58,.46],hair:[.045,.05,.06],top:[.10,.12,.14],bottom:[.07,.08,.09],shoe:[.08,.09,.10],style:"short",height:1};
+for(const n of [linh,...npcs])if(navigation.blocked(n.x,n.z)){const p=navigation.nearest(n.x,n.z);n.x=p.x;n.z=p.z;}
 const vehicles=Array.from({length:8},(_,i)=>({x:-36+i*10,z:i%2?-2.0:2.0,dir:i%2?1:-1,speed:1.8+(i%3)*.5,color:[[.18,.22,.27],[.55,.17,.16],[.78,.72,.55],[.18,.38,.30]][i%4]}));
 const scenes=[
 [1,"home","Sáng Chủ nhật. Điện thoại nằm trên bàn. Minh không có kế hoạch rõ ràng.",[["Ở nhà nghỉ ngơi",{energy:6,stress:-3,m:"rested"}],["Đi ra ngoài",{energy:-3,m:"went_out"}]]],
@@ -116,20 +117,22 @@ const scenes=[
 ];
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),money=v=>new Intl.NumberFormat("vi-VN").format(Math.round(v))+" ₫";
 function timeText(){let m=((state.min%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
-function relation(){return Math.round((state.trust+state.affection+state.understanding+state.closeness+state.respect)/5)}
-function nearLocation(){let b=null,d=999;for(const p of locations){let q=Math.hypot(player.x-p.x,player.z-p.z);if(q<d){d=q;b=p}}return d<7?b:null}
+function relation(){const r=linh.relationship;return Math.round((r.trust+r.affection+r.understanding+r.closeness+r.respect)/5)}
+function nearLocation(){let b=null,d=999;for(const p of locations){let q=Math.hypot(Math.max(0,Math.abs(player.x-p.x)-p.w/2),Math.max(0,Math.abs(player.z-p.z)-p.d/2));if(q<d){d=q;b=p}}return d<2.8?b:null}
 function nearPerson(){let b=null,d=999;for(const n of [linh,...npcs]){let q=Math.hypot(player.x-n.x,player.z-n.z);if(q<d){d=q;b=n}}return d<3.4?b:null}
-function hud(){clock.textContent=`${DAYS[state.day-1]} · ${timeText()}`;locEl.textContent=nearLocation()?.name||"Đường phố";moneyEl.textContent=money(state.money);energyEl.textContent=`Năng lượng ${Math.round(state.energy)}`;stressEl.textContent=`Stress ${Math.round(state.stress)}`;relEl.textContent=`Quan hệ ${relation()}`}
+function hud(){clock.textContent=`Tuần ${state.life?.week||state.week||1} · ${DAYS[state.day-1]} · ${timeText()}`;locEl.textContent=nearLocation()?.name||"Đường phố";moneyEl.textContent=money(state.money);energyEl.textContent=`Năng lượng ${Math.round(state.energy)}`;stressEl.textContent=`Stress ${Math.round(state.stress)}`;relEl.textContent=relation()>=15?"Quan hệ: thân quen":relation()>=5?"Quan hệ: đã làm quen":"Quan hệ: mới gặp"}
 function toast(t){toastEl.textContent=t;toastEl.classList.add("on");clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.classList.remove("on"),1700)}
-function remember(m){state.memories.push({id:m,day:state.day,min:state.min})}
+function remember(m){state.memories.push({id:m,day:state.day,min:state.min,week:state.life?.week||state.week||1});if(state.memories.length>2000)state.memories.splice(0,state.memories.length-2000)}
 function apply(e){for(const k of ["energy","stress","confidence","trust","affection","understanding","closeness","respect","hurt","irritation","willingness_to_continue"])if(Number.isFinite(e[k]))state[k]=clamp((state[k]||0)+e[k]);if(Number.isFinite(e.money))state.money=Math.max(0,state.money+e.money)}
-function advance(minutes){state.min+=minutes;while(state.min>=1440){state.min-=1440;state.day++;state.done=[];if(state.day>7){state.day=1;state.energy=clamp(state.energy+18);state.stress=clamp(state.stress-12);toast("Một tuần trôi qua · Quan hệ "+relation()+"/100")}}for(const c of [linh,...npcs])CharacterSystem.tick(c,minutes,state.day,state.min/60);hud()}
+function advance(minutes){if(!Number.isFinite(minutes)||minutes<=0)return;let left=Math.min(10080,Math.round(minutes));while(left>0){const step=Math.min(left,60,1440-state.min);if(LIFE_MODE)window.LifeProbability.advance(state,step);for(const c of [linh,...npcs])CharacterSystem.tick(c,step,state.day,(state.min+step/2)/60);state.min+=step;left-=step;if(state.min>=1440){if(LIFE_MODE)window.LifeWorld.economy(state,Math.floor(state.life.clock/1440));state.min=0;state.day++;state.done=[];if(state.day>7){state.day=1;state.week=(state.week||1)+1;toast("Một tuần trôi qua.")}}}hud()}
 function sk(s){return `${state.day}|${s[1]}|${s[2]}`}
-function openScene(s,actor=null){paused=true;meta.textContent=s[1]+" · "+DAYS[state.day-1]+" · "+timeText();story.textContent=s[2];choices.innerHTML="";for(const ch of s[3]){let b=document.createElement("button");b.className="choice";b.textContent=ch[0];b.onclick=()=>{if(!actor||actor===linh)apply(ch[1]);if(actor)CharacterSystem.applyRelationship(actor,ch[1],state.day,state.min);if(ch[1].m)remember((actor?actor.id+":":"")+ch[1].m);state.done.push(sk(s));advance(12);modal.style.display="none";paused=false;destination=null;toast("Lựa chọn đã được ghi nhớ.")};choices.appendChild(b)}modal.style.display="grid"}
-function sceneHere(){let p=nearLocation();return p?scenes.find(s=>s[0]===state.day&&s[1]===p.id&&!state.done.includes(sk(s))):null}
+function openScene(s,actor=null){if(paused)return;paused=true;keys.clear();meta.textContent=s[1]+" · "+DAYS[state.day-1]+" · "+timeText();story.textContent=s[2];choices.innerHTML="";for(const ch of s[3]){let b=document.createElement("button");b.className="choice";b.textContent=ch[0];b.disabled=Number.isFinite(ch[1].money)&&state.money+ch[1].money<0;b.onclick=()=>{if(!paused||b.disabled)return;const e=ch[1];apply({energy:e.energy,stress:e.stress,confidence:e.confidence,money:e.money});if(actor)CharacterSystem.applyRelationship(actor,e,state.day,state.min);else if(!String(s[0]).startsWith("life:")&&[2,4,6,7].includes(state.day)&&/Linh/.test(s[2]))CharacterSystem.applyRelationship(linh,e,state.day,state.min);if(ch[1].m)remember((actor?actor.id+":":"")+ch[1].m);state.done.push(sk(s));if(LIFE_MODE)window.LifeProbability.accept(state,ch[1]);advance(LIFE_MODE&&ch[1].lifeMinutes?ch[1].lifeMinutes:12);modal.style.display="none";paused=false;destination=null;routeSteps=[];toast("Lựa chọn đã được ghi nhớ.")};choices.appendChild(b)}modal.style.display="grid"}
+function sceneHere(){let p=nearLocation();if(!p)return null;if(LIFE_MODE){const offered=window.LifeProbability.offer(state,p.id);if(offered)return offered;return null}return scenes.find(s=>s[0]===state.day&&s[1]===p.id&&!state.done.includes(sk(s)))||null}
 function interact(){if(paused)return;let n=nearPerson();if(n){const scene=CharacterSystem.interaction(n,state);return openScene([scene.sceneId,scene.title,scene.text,scene.choices],n)}let s=sceneHere();if(s)return openScene(s);let p=nearLocation();if(p)return openScene(["loc",p.name,p.info,[["Quan sát xung quanh",{understanding:1,m:"observe_"+p.id}],["Rời đi",{m:"leave_"+p.id}]]]);toast("Không có gì đủ gần để tương tác.")}
-function save(){localStorage.setItem(SAVE,JSON.stringify({state,player,linh:{x:linh.x,z:linh.z,yaw:linh.yaw},npcs:npcs.map(n=>({x:n.x,z:n.z,yaw:n.yaw,goal:n.goal})),characterProfiles:CharacterSystem.serialize([linh,...npcs])}));toast("Đã lưu cuộc sống của Minh.")}
-function load(){let raw=localStorage.getItem(SAVE);if(!raw)return toast("Chưa có bản lưu.");try{let d=JSON.parse(raw);Object.assign(state,d.state);Object.assign(player,d.player);if(d.linh)Object.assign(linh,d.linh);if(Array.isArray(d.npcs))d.npcs.forEach((x,i)=>Object.assign(npcs[i],x));CharacterSystem.restore([linh,...npcs],d.characterProfiles);hud();toast("Đã tải bản lưu.")}catch(e){toast("Bản lưu không hợp lệ.")}}
+function save(){if(paused)return toast("Hoàn tất tình huống trước khi lưu.");try{localStorage.setItem(SAVE,JSON.stringify({version:2,state,player,linh:{x:linh.x,z:linh.z,yaw:linh.yaw},npcs:npcs.map(n=>({x:n.x,z:n.z,yaw:n.yaw,goal:n.goal})),characterProfiles:CharacterSystem.serialize([linh,...npcs])}));toast("Đã lưu cuộc sống của Minh.")}catch(e){toast("Không thể lưu dữ liệu trên trình duyệt.")}}
+function load(){if(paused)return toast("Hoàn tất tình huống trước khi tải.");try{const raw=localStorage.getItem(SAVE);if(!raw)return toast("Chưa có bản lưu.");const d=window.LifeSave.validate(JSON.parse(raw));state=d.state;for(const k of ["x","z","yaw"])player[k]=d.player[k];player.walk=0;if(blocked(player.x,player.z)){player.x=-26.2;player.z=14}if(d.linh)Object.assign(linh,d.linh);d.npcs.forEach((x,i)=>{if(npcs[i])Object.assign(npcs[i],x)});CharacterSystem.restore([linh,...npcs],d.characterProfiles);for(const n of [linh,...npcs]){n.navGoal=null;n.navRoute=[];if(blocked(n.x,n.z)){const q=navigation.nearest(n.x,n.z);n.x=q.x;n.z=q.z;}}destination=null;routeSteps=[];keys.clear();hud();toast("Đã tải bản lưu.")}catch(e){toast("Bản lưu không hợp lệ; dữ liệu đang chơi được giữ nguyên.")}}
+function showJournal(){if(paused)return;const l=LIFE_MODE?window.LifeProbability.ensure(state):null;const report=window.LifeWorld.weekly(state,[linh,...npcs]);const dialog=$("journal");const rows=[["Thời gian",clock.textContent],["Số lựa chọn 7 ngày qua",String(report.actions)],["Số người từng trò chuyện",String(report.people)],["Thu nhập định kỳ",money(report.income)],["Chi phí định kỳ",money(report.expense)],["Số dư",money(report.balance)],["Công việc",String(report.career)],["Học tập",String(report.learning)],["Gia đình",String(report.family)],["Ký ức đã ghi",String(state.memories.length)],["Sự kiện đang chờ",String((l?.ready?.length||0)+(l?.pending?.length||0))]];const list=$("journalRows");list.replaceChildren();for(const [k,v] of rows){const row=document.createElement("div"),a=document.createElement("span"),b=document.createElement("strong");a.textContent=k;b.textContent=v;row.append(a,b);list.append(row)}paused=true;keys.clear();dialog.style.display="grid"}function closeJournal(){if($("journal").style.display==="grid"){$("journal").style.display="none";paused=false;keys.clear()}}
+$("journalButton").onclick=showJournal;$("journalClose").onclick=closeJournal;
 function reset(){localStorage.removeItem(SAVE);location.reload()}
 function startFallback(reason){
  console.error("WebGL unavailable; starting 2D compatibility renderer:",reason);
@@ -162,7 +165,7 @@ function startFallback(reason){
   circle(linh.x,linh.z,.52,s,"#e58ca9");circle(linh.x,linh.z-.08,.23,s,"#49382e");label(linh.x,linh.z,"Linh",s,"#ffdce8");
   circle(player.x,player.z,.58,s,"#65c9f0");circle(player.x,player.z-.1,.24,s,"#183d55");label(player.x,player.z,"Minh",s,"#d8f4ff");
   ctx.fillStyle="#071018aa";ctx.fillRect(12,innerHeight-42,Math.min(600,innerWidth-24),30);
-  ctx.fillStyle="#fff";ctx.font="12px system-ui";ctx.textAlign="left";ctx.fillText("WASD di chuyển · A/D xoay · Q/E đi ngang · Click di chuyển · E tương tác · N +1 giờ",22,innerHeight-22);
+  ctx.fillStyle="#fff";ctx.font="12px system-ui";ctx.textAlign="left";ctx.fillText("WASD di chuyển · A/D xoay · Q/F đi ngang · Click di chuyển · E tương tác · N +1 giờ",22,innerHeight-22);
   requestAnimationFrame(renderFallback);
  }
  fallback.addEventListener("pointerdown",e=>{drag=true;moved=false;lastX=e.clientX;lastY=e.clientY;fallback.setPointerCapture(e.pointerId)});
@@ -170,11 +173,11 @@ function startFallback(reason){
  fallback.addEventListener("pointerup",()=>drag=false);
  fallback.addEventListener("click",e=>{if(moved){moved=false;return}const s=Math.min(innerWidth/88,innerHeight/68)*zoom;targetTo(cx+(e.clientX-innerWidth/2)/s,cz+(e.clientY-innerHeight/2)/s)});
  fallback.addEventListener("wheel",e=>{zoom=clamp(zoom+(e.deltaY<0?.1:-.1),.65,1.8);e.preventDefault()},{passive:false});
- addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["w","a","s","d","q","e","shift","n","p","l","r"," "].includes(k))e.preventDefault();keys.add(k);if(k==="e")interact();if(k==="n")advance(60);if(k==="p")save();if(k==="l")load();if(k==="r"&&!paused)reset()});
- addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+ addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["w","a","s","d","q","e","f","shift","n","p","l","r"," "].includes(k))e.preventDefault();keys.add(k);if(k==="e"&&!e.repeat)interact();if(k==="n"&&!paused&&!e.repeat)advance(60);if(k==="p"&&!e.repeat)save();if(k==="l"&&!e.repeat)load();if(k==="r"&&!paused)reset()});
+ addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));addEventListener("blur",()=>keys.clear());
  $("hour").onclick=()=>{if(!paused)advance(60)};$("save").onclick=save;$("load").onclick=load;
  let fallbackLast=performance.now();
- function fallbackTick(now){const dt=Math.min(.05,(now-fallbackLast)/1000);fallbackLast=now;move(dt);updateNPC(dt);updateVehicles(dt);hud();updateTarget();requestAnimationFrame(fallbackTick)}
+ function fallbackTick(now){const dt=Math.min(.05,(now-fallbackLast)/1000);fallbackLast=now;move(dt);travelTime(dt);updateNPC(dt);updateVehicles(dt);hud();updateTarget();requestAnimationFrame(fallbackTick)}
  hud();requestAnimationFrame(fallbackTick);requestAnimationFrame(renderFallback);
 }
 let gl=null,prog=null;
@@ -188,7 +191,7 @@ function shader(t,s){
 try{
  gl=canvas.getContext("webgl",{antialias:true,alpha:false})||canvas.getContext("experimental-webgl");
  if(!gl)throw new Error("Trình duyệt không cấp phát được WebGL context.");
- const vs=`attribute vec3 aPos;attribute vec3 aNor;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vNor;void main(){vec4 w=uModel*vec4(aPos,1.0);vNor=normalize(mat3(uModel)*aNor);gl_Position=uMVP*w;}`;
+ const vs=`attribute vec3 aPos;attribute vec3 aNor;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vNor;void main(){vec3 c0=uModel[0].xyz,c1=uModel[1].xyz,c2=uModel[2].xyz;vNor=normalize(c0*aNor.x/max(dot(c0,c0),0.00001)+c1*aNor.y/max(dot(c1,c1),0.00001)+c2*aNor.z/max(dot(c2,c2),0.00001));gl_Position=uMVP*vec4(aPos,1.0);}`;
  const fs=`precision mediump float;uniform vec3 uColor;uniform vec3 uLight;uniform float uNight;varying vec3 vNor;void main(){float d=max(dot(normalize(vNor),normalize(uLight)),0.0);vec3 c=uColor*(0.62+0.38*d);c*=mix(1.0,0.68,uNight);gl_FragColor=vec4(c,1.0);}`;
  prog=gl.createProgram();if(!prog)throw new Error("WebGL createProgram returned null; glError=0x"+gl.getError().toString(16));
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
@@ -212,8 +215,8 @@ bindMesh(vb,ib);gl.bufferData(gl.ARRAY_BUFFER,cd.v,gl.STATIC_DRAW);gl.bufferData
 gl.bindBuffer(gl.ARRAY_BUFFER,svb);gl.bufferData(gl.ARRAY_BUFFER,sd.v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,sib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,sd.i,gl.STATIC_DRAW);
 bindMesh(vb,ib);
 function uniforms(m,c){gl.uniformMatrix4fv(uModel,false,new Float32Array(m));gl.uniformMatrix4fv(uMVP,false,new Float32Array(mul(VP,m)));gl.uniform3fv(uColor,new Float32Array(c))}
-function draw(x,y,z,sx,sy,sz,c,yaw=0,pitch=0){bindMesh(vb,ib);const m=model(x,y,z,sx,sy,sz,yaw,pitch);uniforms(m,c);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0)}
-function ellipsoid(x,y,z,sx,sy,sz,c,yaw=0,pitch=0){bindMesh(svb,sib);const m=model(x,y,z,sx,sy,sz,yaw,pitch);uniforms(m,c);gl.drawElements(gl.TRIANGLES,sd.i.length,gl.UNSIGNED_SHORT,0)}
+let frameMeshes=[];function draw(x,y,z,sx,sy,sz,c,yaw=0,pitch=0){const m=model(x,y,z,sx,sy,sz,yaw,pitch);frameMeshes.push({kind:0,m,c});if(window.__lifeThreeOverlayReady)return;bindMesh(vb,ib);uniforms(m,c);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0)}
+function ellipsoid(x,y,z,sx,sy,sz,c,yaw=0,pitch=0){const m=model(x,y,z,sx,sy,sz,yaw,pitch);frameMeshes.push({kind:1,m,c});if(window.__lifeThreeOverlayReady)return;bindMesh(svb,sib);uniforms(m,c);gl.drawElements(gl.TRIANGLES,sd.i.length,gl.UNSIGNED_SHORT,0)}
 function local(n,ox,oy,oz){let s=Math.sin(n.yaw),c=Math.cos(n.yaw),k=n.visualScale||1;return{x:n.x+(c*ox+s*oz)*k,y:oy*k,z:n.z+(-s*ox+c*oz)*k}}function part(n,ox,oy,oz,sx,sy,sz,c,p=0){let q=local(n,ox,oy,oz);draw(q.x,q.y,q.z,sx,sy,sz,c,n.yaw,p)}
 function person(n,type){
  const a=n.appearance||{},isLinh=type==="linh",isMinh=type==="player";
@@ -222,7 +225,7 @@ function person(n,type){
  const phase=n.phase||0,cycle=anim*7.4+phase,walk=n.walk||0;
  const stride=Math.sin(cycle)*.30*walk,armSwing=Math.sin(cycle+Math.PI)*.25*walk,bob=Math.abs(Math.sin(cycle))*.035*walk+Math.sin(anim*2.2+phase)*.012;
  const visualScale=n.visualScale||1;const P=(x,y,z,sx,sy,sz,c,yaw=0,pitch=0)=>{const q=local(n,x,y+bob,z);ellipsoid(q.x,q.y,q.z,sx*visualScale,sy*visualScale,sz*visualScale,c,n.yaw+yaw,pitch)};
- const limbPart=(a0,b0,r,c)=>{const A=local(n,a0[0],a0[1]+bob,a0[2]),B=local(n,b0[0],b0[1]+bob,b0[2]),dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z,len=Math.hypot(dx,dy,dz),yaw=Math.atan2(dx,dz),pitch=Math.atan2(Math.hypot(dx,dz),dy);ellipsoid((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,r*visualScale,len*.57*visualScale,r*visualScale,c,yaw,pitch)};
+ const limbPart=(a0,b0,r,c)=>{const A=local(n,a0[0],a0[1]+bob,a0[2]),B=local(n,b0[0],b0[1]+bob,b0[2]),dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z,len=Math.hypot(dx,dy,dz),yaw=Math.atan2(dx,dz),pitch=Math.atan2(Math.hypot(dx,dz),dy);ellipsoid((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,r*visualScale,len*.52,r*visualScale,c,yaw,pitch)};
  P(0,.83*h,0,.255,.20*h,.17,pants);
  P(0,1.12*h,0,.30,.36*h,.19,shirt);
  P(0,1.34*h,-.005,.255,.13*h,.18,shirt);
@@ -250,7 +253,7 @@ function person(n,type){
  }else if(isLinh){
   P(-.10,1.40*h,.12,.10,.075,.035,[.88,.91,.93],-.24);P(.10,1.40*h,.12,.10,.075,.035,[.88,.91,.93],.24);
   P(0,.91*h,.177,.13,.055,.018,[.54,.67,.79]);P(-.19,1.12*h,.11,.018,.20*h,.012,[.82,.87,.91]);P(.19,1.12*h,.11,.018,.20*h,.012,[.82,.87,.91]);
- }else{P(-.10,1.39*h,.15,.075,.075,.025,[.84,.82,.76]);P(.10,1.39*h,.15,.075,.025,[.84,.82,.76]);}
+ }else{P(-.10,1.39*h,.15,.075,.075,.025,[.84,.82,.76]);P(.10,1.39*h,.15,.075,.075,.025,[.84,.82,.76]);}
  for(const side of [-1,1]){
   const swing=armSwing*side,shoulder=[side*.285,1.34*h,0],elbow=[side*(.36+Math.abs(swing)*.08),1.02*h,swing*.36],wrist=[side*(.39+Math.abs(swing)*.12),.78*h,swing*.72],hand=[wrist[0],.69*h,wrist[2]+.025];
   limbPart(shoulder,elbow,.095,shirt);P(...elbow,.096,.095,.096,shirt);limbPart(elbow,wrist,.071,shirt);P(...wrist,.067,.07,.067,skin);limbPart(wrist,hand,.055,skin);
@@ -265,38 +268,53 @@ function person(n,type){
  if(isLinh)P(.205,1.68*h,-.015,.035,.055,.035,[.72,.78,.84]);
 }
 function resize(){let d=Math.min(devicePixelRatio||1,2),w=Math.floor(innerWidth*d),h=Math.floor(innerHeight*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}
-function project(x,y,z){let a=[x,y,z,1],r=[0,0,0,0];for(let c=0;c<4;c++)for(let rr=0;rr<4;rr++)r[c]+=VP[c*4+rr]*a[rr];if(r[3]<=0)return null;return{x:(r[0]/r[3]*.5+.5)*innerWidth,y:(-.5*r[1]/r[3]+.5)*innerHeight}}
+function project(x,y,z){let a=[x,y,z,1],r=[0,0,0,0];for(let c=0;c<4;c++)for(let rr=0;rr<4;rr++)r[c]+=VP[c*4+rr]*a[rr];if(r[3]<=0||r[2]<-r[3]||r[2]>r[3])return null;return{x:(r[0]/r[3]*.5+.5)*innerWidth,y:(-.5*r[1]/r[3]+.5)*innerHeight}}
 function renderLabels(){
  labels.innerHTML="";
- const add=(x,y,z,name,kind)=>{const q=project(x,y,z);if(!q||q.x<-80||q.x>innerWidth+80||q.y<-30||q.y>innerHeight+30)return;const e=document.createElement("div");e.className="label";e.textContent=name;e.style.left=q.x+"px";e.style.top=q.y+"px";e.style.borderColor=kind==="main"?"#8ed7ff":"#ffffff20";e.style.background=kind==="main"?"#092337eF":"#071018d9";e.style.fontWeight=kind==="main"?"800":"500";labels.appendChild(e)};
+ const add=(x,y,z,name,kind)=>{const q=project(x,y,z);if(!q||q.x<-80||q.x>innerWidth+80||q.y<-30||q.y>innerHeight+30)return;const e=document.createElement("div");e.className="label";e.textContent=name;e.style.left=q.x+"px";e.style.top=q.y+"px";e.style.borderColor=kind==="main"?"#8ed7ff":"#ffffff20";e.style.background=kind==="main"?"#092337eF":"#071018d9";e.style.fontWeight=kind==="main"?"800":"500";e.style.color="#f3f7fa";labels.appendChild(e)};
  for(const p of locations)add(p.x,p.kind==="park"?1:p.h+.7,p.z,p.name,"place");
  const mainLabelHeight=window.__lifeUseImportedCharacters?2.0:null;
  add(player.x,mainLabelHeight||2.42*(player.visualScale||1),player.z,"Minh · Bạn","main");
  add(linh.x,mainLabelHeight||2.42*(linh.visualScale||1),linh.z,"Linh","main");
- for(const n of npcs)add(n.x,2.35*(n.visualScale||1),n.z,n.name,"npc");
+ for(const n of npcs)if(Math.hypot(n.x-player.x,n.z-player.z)<5)add(n.x,2.35*(n.visualScale||1),n.z,n.name,"npc");
 }
 let VP=I();
-function render(){resize();anim=performance.now()/1000;gl.viewport(0,0,canvas.width,canvas.height);let h=state.min/1440,night=h<.25||h>.78?1:0;gl.clearColor(.48-.15*night,.64-.17*night,.82-.20*night,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let cp=Math.cos(camPitch),sp=Math.sin(camPitch),cy=Math.cos(camYaw),sy=Math.sin(camYaw),cam=[player.x+sy*camDist*cp,2.8+camDist*sp,player.z+cy*camDist*cp];VP=mul(persp(1.05,canvas.width/canvas.height,.1,160),lookAt(cam,[player.x,.8,player.z]));gl.uniform3fv(uLight,new Float32Array([-.25,1,.45]));gl.uniform1f(uNight,night);street();locations.forEach(building);parkProps();for(let v of vehicles)vehicle(v);npcs.forEach(n=>person(n,"npc"));if(!window.__lifeUseImportedCharacters){person(linh,"linh");person(player,"player")}window.__lifeVisualBridge={getSnapshot:()=>({actors:[{id:"minh",x:player.x,z:player.z,yaw:player.yaw,walk:player.walk,run:keys.has("shift")&&player.walk>0.12,scale:player.visualScale||1},{id:"linh",x:linh.x,z:linh.z,yaw:linh.yaw,walk:linh.walk,scale:linh.visualScale||1}],viewProjection:Array.from(VP),camera:{x:cam[0],y:cam[1],z:cam[2]},width:innerWidth,height:innerHeight,day:state.day,minute:state.min,paused})};renderLabels();requestAnimationFrame(render)}
-function targetTo(x,z){destination={x,z};player.yaw=Math.atan2(x-player.x,z-player.z)}
-function blocked(x,z){for(let p of locations){if(p.kind==="park")continue;let hw=p.w/2+.5,hd=p.d/2+.5;if(x>p.x-hw&&x<p.x+hw&&z>p.z-hd&&z<p.z+hd)return true}return false}
-function move(dt){if(paused){player.walk=0;return}let f=(keys.has("w")?1:0)-(keys.has("s")?1:0),str=(keys.has("q")?1:0)-(keys.has("e")?1:0);if(keys.has("a"))player.yaw+=dt*1.9;if(keys.has("d"))player.yaw-=dt*1.9;let sp=(keys.has("shift")?7:4.2)*dt;if(destination&&!f&&!str){let dx=destination.x-player.x,dz=destination.z-player.z,d=Math.hypot(dx,dz);if(d>.7){player.yaw=Math.atan2(dx,dz);f=1}else destination=null}let nx=player.x+Math.sin(player.yaw)*f*sp+Math.cos(player.yaw)*str*sp,nz=player.z+Math.cos(player.yaw)*f*sp-Math.sin(player.yaw)*str*sp;if(!blocked(nx,nz)){player.x=clamp(nx,-38,38);player.z=clamp(nz,-30,30)}player.walk=Math.min(1,Math.hypot(f,str))}
+function safeCamera(target,desired){let t=1;for(let i=1;i<=40;i++){const f=i/40,x=target[0]+(desired[0]-target[0])*f,y=target[1]+(desired[1]-target[1])*f,z=target[2]+(desired[2]-target[2])*f;if(locations.some(p=>p.kind!=="park"&&y<p.h+.3&&Math.abs(x-p.x)<p.w/2+.2&&Math.abs(z-p.z)<p.d/2+.2)){t=Math.max(.12,(i-2)/40);break}}return target.map((v,i)=>v+(desired[i]-v)*t)}
+function neighborhoodDetails(){
+ for(const p of locations){if(p.kind==="park")continue;const front=p.z-p.d/2-1.15;
+  draw(p.x,.065,front,p.w/2+.4,.065,1.15,[.59,.60,.55]);
+  for(const x of [p.x-p.w*.42,p.x+p.w*.42]){draw(x,.23,front,.34,.23,.34,[.46,.35,.26]);ellipsoid(x,.65,front,.37,.46,.37,[.19,.44,.26]);}
+  if(p.kind==="cafe"||p.kind==="restaurant"){draw(p.x,2.45,front,p.w*.43,.10,.85,[.77,.54,.35]);for(let x=-1;x<=1;x++){const a=p.x+x*2.1;draw(a,.73,front-1.25,.07,.73,.07,[.24,.24,.22]);draw(a,.96,front-1.25,.56,.06,.50,[.67,.48,.29]);for(const side of [-1,1]){draw(a+side*.78,.25,front-1.25,.23,.25,.25,[.32,.35,.32]);draw(a+side*.78,.52,front-1.25,.24,.045,.25,[.67,.48,.29]);}}}
+  if(p.kind==="office"){for(let k=0;k<5;k++)draw(p.x-3+k*1.5,.13,front-.65,.55,.035,.035,[.92,.92,.86]);}
+ }
+ for(let x=-34;x<=34;x+=8){if(Math.abs(x)>8){tree(x,7.5);tree(x,-7.5)}}
+ for(const x of [-24,24]){draw(x,.045,9.4,1.35,.045,4.0,[.54,.55,.52]);draw(x,.04,-9.4,1.35,.04,4,[.54,.55,.52]);}
+ for(let x=-34;x<=34;x+=4)for(const z of [-29,29]){draw(x,.15,z,.09,.15,.09,[.55,.56,.51]);draw(x,.23,z,.02,.02,1.9,[.45,.48,.44],1.57);}
+
+}
+
+function render(){frameMeshes=[];resize();anim=performance.now()/1000;gl.viewport(0,0,canvas.width,canvas.height);let h=state.min/1440,night=h<.25||h>.78?1:0;gl.clearColor(.48-.15*night,.64-.17*night,.82-.20*night,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let cp=Math.cos(camPitch),sp=Math.sin(camPitch),cy=Math.cos(camYaw),sy=Math.sin(camYaw),target=[player.x,1.05,player.z],cam=safeCamera(target,[player.x+sy*camDist*cp,2.8+camDist*sp,player.z+cy*camDist*cp]);const projection=persp(1.05,canvas.width/canvas.height,.1,160),view=lookAt(cam,target);VP=mul(projection,view);gl.uniform3fv(uLight,new Float32Array([-.25,1,.45]));gl.uniform1f(uNight,night);street();locations.forEach(building);parkProps();neighborhoodDetails();for(let v of vehicles)vehicle(v);npcs.forEach(n=>person(n,"npc"));if(!window.__lifeUseImportedCharacters){person(linh,"linh");person(player,"player")}window.__lifeVisualBridge={getSnapshot:()=>({actors:[{id:"minh",x:player.x,z:player.z,yaw:player.yaw,walk:player.walk,run:keys.has("shift")&&player.walk>0.12,scale:player.visualScale||1},{id:"linh",x:linh.x,z:linh.z,yaw:linh.yaw,walk:linh.walk,scale:linh.visualScale||1}],viewProjection:Array.from(VP),projection,view,meshes:frameMeshes,night,camera:{x:cam[0],y:cam[1],z:cam[2]},width:innerWidth,height:innerHeight,day:state.day,minute:state.min,paused})};renderLabels();requestAnimationFrame(render)}
+function targetTo(x,z){routeSteps=navigation.route(player,{x,z});destination=routeSteps.shift()||null;if(destination)player.yaw=Math.atan2(destination.x-player.x,destination.z-player.z)}
+function blocked(x,z){return navigation.blocked(x,z)}
+function move(dt){if(paused){player.walk=0;return}let f=(keys.has("w")?1:0)-(keys.has("s")?1:0),str=(keys.has("q")?1:0)-(keys.has("f")?1:0);if(keys.has("a"))player.yaw+=dt*1.9;if(keys.has("d"))player.yaw-=dt*1.9;let sp=(keys.has("shift")?7:4.2)*dt;if(f||str){destination=null;routeSteps=[]}if(destination&&!f&&!str){let dx=destination.x-player.x,dz=destination.z-player.z,d=Math.hypot(dx,dz);if(d>.22){player.yaw=Math.atan2(dx,dz);f=1;sp=Math.min(sp,d)}else destination=routeSteps.shift()||null}let nx=player.x+Math.sin(player.yaw)*f*sp+Math.cos(player.yaw)*str*sp,nz=player.z+Math.cos(player.yaw)*f*sp-Math.sin(player.yaw)*str*sp;const ox=player.x,oz=player.z;if(!blocked(nx,player.z))player.x=clamp(nx,-38,38);if(!blocked(player.x,nz))player.z=clamp(nz,-30,30);player.walk=Math.min(1,Math.hypot(player.x-ox,player.z-oz)/Math.max(.0001,sp));if(destination&&player.walk<.01&&(f||str)){destination=null;routeSteps=[]}}
 function updateNPC(dt){
  if(paused){npcs.forEach(n=>n.walk=0);linh.walk=0;return}
  const hour=state.min/60,actors=[linh,...npcs];
  actors.forEach((n,i)=>{
   const target=CharacterSystem.targetFor(n,locations,state.day,hour);if(!target)return;
   const spread=i===0?0:((i%3)-1)*1.25;
-  const tx=target.x+spread,tz=target.z+((i%2)?1.1:-1.1),dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
-  n.walk=d>1.4?1:0;
-  if(d>1.4){const speed=(n.speed||.55)*(n.mood==="tired"?.68:1);n.x+=dx/d*speed*dt;n.z+=dz/d*speed*dt;n.yaw=Math.atan2(dx,dz);}
+  const tx=target.x+spread,tz=target.z+((i%2)?.6:-.6),goalKey=`${tx}|${tz}`;if(n.navGoal!==goalKey){n.navGoal=goalKey;n.navRoute=navigation.route(n,{x:tx,z:tz});}if(n.navRoute?.length&&Math.hypot(n.navRoute[0].x-n.x,n.navRoute[0].z-n.z)<.2)n.navRoute.shift();const next=n.navRoute?.[0];if(!next){n.walk=0;n.currentActivity=target.activity;return;}const dx=next.x-n.x,dz=next.z-n.z,d=Math.hypot(dx,dz);
+  n.walk=d>.2?1:0;
+  if(d>.2){const speed=Math.min(d,((n.speed||.55)*(n.mood==="tired"?.68:1))*dt),nx=n.x+dx/d*speed,nz=n.z+dz/d*speed;if(!blocked(nx,n.z))n.x=nx;if(!blocked(n.x,nz))n.z=nz;n.yaw=Math.atan2(dx,dz);}
   n.currentActivity=target.activity;
  });
 }
 function updateVehicles(dt){for(let v of vehicles){v.x+=v.dir*v.speed*dt;if(v.x>38)v.x=-38;if(v.x<-38)v.x=38}}
 function updateTarget(){let n=nearPerson(),p=nearLocation();if(n){targetEl.style.display="block";targetEl.textContent=`${n.name} · E / Click để nói chuyện`}else if(p){targetEl.style.display="block";targetEl.textContent=`${p.name} · E / Click để tương tác`}else targetEl.style.display="none"}
-function tick(now){let dt=Math.min(.05,(now-last)/1000);last=now;move(dt);updateNPC(dt);updateVehicles(dt);hud();updateTarget();requestAnimationFrame(tick)}
+function travelTime(dt){if(!paused&&player.walk>.1){travelSeconds+=dt;if(travelSeconds>=4){travelSeconds-=4;advance(1)}}}
+function tick(now){let dt=Math.min(.05,(now-last)/1000);last=now;move(dt);travelTime(dt);updateNPC(dt);updateVehicles(dt);hud();updateTarget();requestAnimationFrame(tick)}
 function clickWorld(e){if(paused)return;let best=null,bd=55;for(let n of [linh,...npcs]){let q=project(n.x,1.25,n.z);if(q){let d=Math.hypot(q.x-e.clientX,q.y-e.clientY);if(d<bd){bd=d;best=n}}}if(best)return targetTo(best.x,best.z),toast(`Đang đi tới ${best.name}.`);for(let p of locations){let q=project(p.x,p.h+.5,p.z);if(q&&Math.hypot(q.x-e.clientX,q.y-e.clientY)<90)return targetTo(p.x,p.z+(p.d/2+2)),toast(`Đang đi tới ${p.name}.`)} }
-canvas.addEventListener("mousedown",e=>{dragging=true;movedMouse=false;lastMouse={x:e.clientX,y:e.clientY};canvas.classList.add("drag")});addEventListener("mouseup",()=>{dragging=false;canvas.classList.remove("drag")});addEventListener("mousemove",e=>{if(!dragging||paused)return;let dx=e.clientX-lastMouse.x,dy=e.clientY-lastMouse.y;if(Math.abs(dx)+Math.abs(dy)>2)movedMouse=true;camYaw+=dx*.006;camPitch=clamp(camPitch-dy*.004,.22,.68);lastMouse={x:e.clientX,y:e.clientY}});canvas.addEventListener("click",e=>{if(!movedMouse)clickWorld(e)});canvas.addEventListener("wheel",e=>{camDist=clamp(camDist+e.deltaY*.008,6,15)});
-addEventListener("keydown",e=>{let k=e.key.toLowerCase();if(["w","a","s","d","q","e","shift","n","p","l","r"," "].includes(k))e.preventDefault();keys.add(k);if(k==="e")interact();if(k==="n")advance(60);if(k==="p")save();if(k==="l")load();if(k==="r"&&!paused)reset();if(k===" "&&!paused){camYaw=player.yaw+.65;toast("Camera bám theo Minh.")}});addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+canvas.addEventListener("mousedown",e=>{dragging=true;movedMouse=false;lastMouse={x:e.clientX,y:e.clientY};canvas.classList.add("drag")});addEventListener("mouseup",()=>{dragging=false;canvas.classList.remove("drag")});addEventListener("mousemove",e=>{if(!dragging||paused)return;let dx=e.clientX-lastMouse.x,dy=e.clientY-lastMouse.y;if(Math.abs(dx)+Math.abs(dy)>2)movedMouse=true;camYaw+=dx*.006;camPitch=clamp(camPitch-dy*.004,.22,.68);lastMouse={x:e.clientX,y:e.clientY}});canvas.addEventListener("click",e=>{if(!movedMouse)clickWorld(e)});canvas.addEventListener("wheel",e=>{camDist=clamp(camDist+e.deltaY*.008,6,19)});
+addEventListener("keydown",e=>{let k=e.key.toLowerCase();if(["w","a","s","d","q","e","f","shift","n","p","l","r"," "].includes(k))e.preventDefault();keys.add(k);if(k==="e"&&!e.repeat)interact();if(k==="n"&&!paused&&!e.repeat)advance(60);if(k==="p"&&!e.repeat)save();if(k==="l"&&!e.repeat)load();if(k==="r"&&!paused)reset();if(k===" "&&!paused){camYaw=player.yaw+.65;toast("Camera bám theo Minh.")}});addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
 $("hour").onclick=()=>{if(!paused)advance(60)};$("save").onclick=save;$("load").onclick=load;setInterval(()=>{let p=nearLocation();panel.style.display=p?"block":"none";if(p){panelTitle.textContent=p.name;panelBody.textContent=p.info}},250);
 function boot(){hud();requestAnimationFrame(render);requestAnimationFrame(tick)}try{boot()}catch(e){showFatalError(e)}})();
