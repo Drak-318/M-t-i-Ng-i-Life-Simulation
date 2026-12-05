@@ -16,3 +16,10 @@ for(const [k,v] of [['day',8],['min',1440],['money',-1],['energy',101],['memorie
 const invalid=JSON.parse(JSON.stringify(good));invalid.state.life.clock+=1;assert.throws(()=>V.validate(invalid));
 const profile=JSON.parse(JSON.stringify(good));profile.characterProfiles=[{id:'linh',relationship:{trust:200}}];assert.throws(()=>V.validate(profile));
 console.log('Life progression and save regression PASS: 8 followups, expiry, save migration and invalid data rejection');
+
+require('../src/life-world.js');const W=global.LifeWorld;
+const nav=W.createNavigation([{x:0,z:0,w:8,d:8,kind:'home'}]);
+let from={x:-10,z:0};const path=nav.route(from,{x:10,z:0});assert.ok(path.length>1);
+for(const p of path){assert.ok(!nav.blocked(p.x,p.z));assert.ok(nav.segmentClear(from,p));from=p;}
+const wallet=state();E.ensure(wallet);W.economy(wallet,1);const balance=wallet.money;W.economy(wallet,1);assert.equal(wallet.money,balance);assert.equal(wallet.life.ledger.length,1);W.economy(wallet,28);assert.equal(wallet.life.ledger.filter(x=>x.day===28).length,1);assert.ok(wallet.money>=0);assert.equal(wallet.life.ledger.find(x=>x.day===28).income,10000000);
+console.log('Navigation and economy regression PASS');
