@@ -35,11 +35,11 @@ export async function attachLifeCharacterOverlay(canvas,options={}){
       const mesh=new THREE.InstancedMesh(geometries[kind],material,capacity);mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);slots[kind]={mesh,capacity};
     }
     const mesh=slots[kind].mesh;mesh.count=group.length;
-    for(let i=0;i<group.length;i++){const v=group[i];mesh.setMatrixAt(i,matrix.fromArray(v.m));mesh.setColorAt(i,color.setRGB(v.c[0],v.c[1],v.c[2],THREE.SRGBColorSpace))}
+    for(let i=0;i<group.length;i++){const v=group[i];if(!Array.isArray(v.m)||v.m.length!==16||!v.m.every(Number.isFinite)||!Array.isArray(v.c)||v.c.length!==3||!v.c.every(Number.isFinite))throw Error('Invalid world mesh '+i+' kind '+kind+': '+JSON.stringify(v));mesh.setMatrixAt(i,matrix.fromArray(v.m));mesh.setColorAt(i,color.setRGB(v.c[0],v.c[1],v.c[2],THREE.SRGBColorSpace))}
     mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
    }
  }
- let disposed=false,previous=performance.now(),first=true;
+ let disposed=false,previous=performance.now(),first=true,stage='initial';
  function resize(){if(disposed)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight,false)}
  function dispose(){if(disposed)return;disposed=true;removeEventListener('resize',resize);canvas.style.visibility='hidden';actors.forEach(({handle})=>handle.dispose());actors.clear();slots.forEach(x=>x?.mesh.dispose());geometries.forEach(g=>g.dispose());material.dispose();renderer.dispose()}
  function frame(now){
@@ -47,14 +47,14 @@ export async function attachLifeCharacterOverlay(canvas,options={}){
   try{
    const snap=window.__lifeVisualBridge?.getSnapshot();if(!snap?.meshes||!snap.view||!snap.projection){requestAnimationFrame(frame);return}
    const delta=Math.min(Math.max((now-previous)/1000,0),.1);previous=now;
-   camera.projectionMatrix.fromArray(snap.projection);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.matrixWorldInverse.fromArray(snap.view);camera.matrixWorld.copy(camera.matrixWorldInverse).invert();camera.matrix.copy(camera.matrixWorld);camera.position.setFromMatrixPosition(camera.matrixWorld);
+   stage='camera';camera.projectionMatrix.fromArray(snap.projection);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.matrixWorldInverse.fromArray(snap.view);camera.matrixWorld.copy(camera.matrixWorldInverse).invert();camera.matrix.copy(camera.matrixWorld);camera.position.setFromMatrixPosition(camera.matrixWorld);
    scene.background.set(snap.night?'#233b59':'#a9cce8');scene.fog.color.copy(scene.background);ambient.intensity=snap.night?.9:2;sun.intensity=snap.night?.4:2.5;
-   syncMeshes(snap.meshes);
+   stage='instances';syncMeshes(snap.meshes);stage='actors';
    for(const state of snap.actors){const entry=actors.get(state.id);if(!entry)continue;const {handle}=entry;handle.actor.position.set(state.x,0,state.z);handle.actor.rotation.y=state.yaw+(options.forwardOffset??0);const motion=state.walk>.12?(state.run?'run':'walk'):'idle';if(motion!==entry.motion&&handle.setMotion(motion))entry.motion=motion;handle.update(delta)}
-   renderer.render(scene,camera);
+   stage='render';renderer.render(scene,camera);
    if(first){first=false;canvas.style.visibility='visible'}
    requestAnimationFrame(frame);
-  }catch(e){window.__lifeThreeOverlayError=e.message;window.__lifeThreeOverlayReady=false;window.__lifeUseImportedCharacters=false;dispose();console.warn('Unified Three.js renderer fallback:',e)}
+  }catch(e){window.__lifeThreeOverlayError=stage+': '+(e.stack||e.message);window.__lifeThreeOverlayReady=false;window.__lifeUseImportedCharacters=false;dispose();console.warn('Unified Three.js renderer fallback:',e)}
  }
  addEventListener('resize',resize);
  // Draw one frame before the caller hides the procedural fallback.
