@@ -1,0 +1,42 @@
+name: Rigged scene quick QA
+on:
+  push:
+    branches: [upgrade/life-probability-20261205]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rigged-scene-quick-qa
+  cancel-in-progress: true
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch previous published rigged assets for integration only
+        run: |
+          mkdir -p assets/characters/generated
+          for name in Minh Linh; do
+            curl -fLsS --retry 2 --max-time 60 "https://drak-318.github.io/M-t-i-Ng-i-Life-Simulation/assets/characters/generated/$name.glb" -o "assets/characters/generated/$name.glb"
+          done
+          python3 - <<'PY'
+          import json,struct
+          from pathlib import Path
+          for path in Path('assets/characters/generated').glob('*.glb'):
+              data=path.read_bytes()
+              assert data[:4]==b'glTF' and struct.unpack_from('<I',data,8)[0]==len(data)
+              length=struct.unpack_from('<I',data,12)[0]
+              doc=json.loads(data[20:20+length].decode().strip())
+              assert doc.get('skins') and doc.get('images') and len(doc.get('animations',[]))==3
+          PY
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/game-three-overlay-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rigged-scene-quick-review
+          path: artifacts/*.png
