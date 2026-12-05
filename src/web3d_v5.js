@@ -253,7 +253,7 @@ function person(n,type){
  }else if(isLinh){
   P(-.10,1.40*h,.12,.10,.075,.035,[.88,.91,.93],-.24);P(.10,1.40*h,.12,.10,.075,.035,[.88,.91,.93],.24);
   P(0,.91*h,.177,.13,.055,.018,[.54,.67,.79]);P(-.19,1.12*h,.11,.018,.20*h,.012,[.82,.87,.91]);P(.19,1.12*h,.11,.018,.20*h,.012,[.82,.87,.91]);
- }else{P(-.10,1.39*h,.15,.075,.075,.025,[.84,.82,.76]);P(.10,1.39*h,.15,.075,.025,[.84,.82,.76]);}
+ }else{P(-.10,1.39*h,.15,.075,.075,.025,[.84,.82,.76]);P(.10,1.39*h,.15,.075,.075,.025,[.84,.82,.76]);}
  for(const side of [-1,1]){
   const swing=armSwing*side,shoulder=[side*.285,1.34*h,0],elbow=[side*(.36+Math.abs(swing)*.08),1.02*h,swing*.36],wrist=[side*(.39+Math.abs(swing)*.12),.78*h,swing*.72],hand=[wrist[0],.69*h,wrist[2]+.025];
   limbPart(shoulder,elbow,.095,shirt);P(...elbow,.096,.095,.096,shirt);limbPart(elbow,wrist,.071,shirt);P(...wrist,.067,.07,.067,skin);limbPart(wrist,hand,.055,skin);
