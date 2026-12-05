@@ -22,6 +22,8 @@ assert.ok(qa.snapshot.viewProjection.every(Number.isFinite));
 await mkdir('artifacts',{recursive:true});await page.screenshot({path:'artifacts/world-visual.png'});
 await page.keyboard.press('e');await page.waitForSelector('#modal .choice',{state:'visible',timeout:10000});await page.locator('#modal .choice').first().click();await page.waitForFunction(()=>getComputedStyle(document.getElementById('modal')).display==='none');
 await page.locator('#save').click();await page.locator('#load').click();await page.locator('#hour').click();
+await page.locator('#journalButton').click();await page.waitForSelector('#journalRows>div',{state:'visible'});assert.ok((await page.locator('#journalRows').innerText()).includes('Số dư'));const before=await page.locator('#clock').innerText();await page.keyboard.press('n');assert.equal(await page.locator('#clock').innerText(),before);await page.locator('#journalClose').click();
+await page.evaluate(()=>localStorage.setItem('mot-doi-nguoi-life-probability-v1',JSON.stringify({state:{day:99}})));await page.locator('#load').click();assert.equal(await page.locator('#clock').innerText(),before);
 assert.equal(errors.length,0,errors.join('\n'));
 console.log('WORLD VISUAL QA PASS: shader, draw calls, camera, labels, interaction, save/load, time; screenshot artifacts/world-visual.png');
 }finally{await browser?.close();server.close()}
