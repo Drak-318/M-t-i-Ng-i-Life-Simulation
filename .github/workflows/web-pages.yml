@@ -223,7 +223,7 @@ jobs:
           if (js.split('function building(p)').length !== 2) throw new Error('Duplicate building renderer overrides detailed environment');
           if (!js.includes('const visualScale=n.visualScale||1')) throw new Error('Missing visible character scaling');
           if (!js.includes('"Minh · Bạn"') || !js.includes('"Linh"')) throw new Error('Missing on-screen main character labels');
-          if (!js.includes('camYaw=-.95,camPitch=.49,camDist=10.5')) throw new Error('Opening camera must frame the main characters');
+          if (!js.includes('camYaw=-1.57,camPitch=.34,camDist=9.5')) throw new Error('Opening camera must frame the main characters');
           if (!js.includes('x:-21.8,z:14.0') || !js.includes('x:-26.2,z:14.0')) throw new Error('Main characters must start separated and visible');
 
           if (!js.includes('gl_Position=uMVP*vec4(aPos,1.0);')) throw new Error('Missing transformed character normals');
