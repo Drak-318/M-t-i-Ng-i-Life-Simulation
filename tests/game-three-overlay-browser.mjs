@@ -16,14 +16,17 @@ const server = http.createServer((req,res) => {
 await new Promise(resolve=>server.listen(4174,'127.0.0.1',resolve));
 let browser;
 try {
-  browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader']});
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto('http://127.0.0.1:4174/web.html?threeCharacters=1',{waitUntil:'networkidle',timeout:90000});
   await page.waitForFunction(()=>window.__lifeThreeOverlayReady===true||Boolean(window.__lifeThreeOverlayError),null,{timeout:60000});
-  assert.equal(await page.evaluate(()=>window.__lifeThreeOverlayReady),true,'Three.js overlay must load both production-candidate models');
+  const startup=await page.evaluate(()=>({ready:window.__lifeThreeOverlayReady,error:window.__lifeThreeOverlayError,bridge:!!window.__lifeVisualBridge,canvas:getComputedStyle(document.getElementById('character-overlay')).visibility}));
+  console.log('Three startup diagnostics',JSON.stringify(startup),JSON.stringify(errors));
+  fs.mkdirSync('artifacts',{recursive:true});await page.screenshot({path:'artifacts/game-three-startup.png'});
+  assert.equal(startup.ready,true,'Three.js startup: '+JSON.stringify(startup)+' browser: '+errors.join(' | '));
   await page.waitForFunction(()=>window.__lifeThreeOverlay?.getWorldMeshCount()>100,null,{timeout:30000});
   const info=await page.evaluate(()=>{
     const bridge=window.__lifeVisualBridge?.getSnapshot?.();
