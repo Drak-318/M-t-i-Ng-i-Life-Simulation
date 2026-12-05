@@ -18,12 +18,12 @@ const LINH={
  hiddenPreferences:["coi trọng hành động nhỏ","nhớ những lời hứa được giữ","không thích bị hỏi dồn khi mệt"],
  goals:["ổn định công việc","dành thời gian cho gia đình","xây dựng cuộc sống cân bằng"],
  schedule:{
-  1:[{from:8,to:17,location:"office",activity:"làm việc"},{from:18,to:21,location:"cafe",activity:"gặp bạn hoặc làm việc cá nhân"}],
+  1:[{from:9,to:12,location:"shop",activity:"mua đồ cá nhân"},{from:15,to:20,location:"park",activity:"đi dạo"}],
   2:[{from:8,to:17,location:"office",activity:"làm việc"},{from:18,to:21,location:"home",activity:"nghỉ ngơi"}],
   3:[{from:8,to:17,location:"office",activity:"làm việc"},{from:18,to:21,location:"cafe",activity:"ngồi quán quen"}],
   4:[{from:8,to:17,location:"office",activity:"làm việc"},{from:18,to:21,location:"home",activity:"dành thời gian riêng"}],
   5:[{from:8,to:17,location:"office",activity:"làm việc"},{from:18,to:22,location:"cafe",activity:"gặp bạn"}],
-  6:[{from:9,to:12,location:"shop",activity:"mua đồ cá nhân"},{from:15,to:20,location:"park",activity:"đi dạo"}],
+  6:[{from:8,to:17,location:"office",activity:"làm việc"},{from:18,to:21,location:"cafe",activity:"gặp bạn hoặc làm việc cá nhân"}],
   7:[{from:9,to:12,location:"cafe",activity:"uống cà phê"},{from:15,to:18,location:"park",activity:"đi dạo"}]
  },
  appearance:{...PALETTES[1],style:"long",height:1.0},
@@ -36,7 +36,7 @@ const JOBS=["Nhân viên kinh doanh","Nhân viên kế toán","Thiết kế đ�
 const GOALS=["tiết kiệm cho kế hoạch riêng","phát triển công việc","dành thời gian cho gia đình","duy trì sức khỏe","học thêm một kỹ năng","mở rộng các mối quan hệ"];
 function scheduleFor(i){
  const work=8+(i%3),end=16+(i%2),office=["office","shop","cafe"][i%3],after=["home","cafe","park","shop"][i%4],out={};
- for(let d=1;d<=7;d++)out[d]=d<=5?[{from:work,to:end,location:office,activity:"đi làm"},{from:17,to:20,location:after,activity:after==="home"?"nghỉ ngơi":"giải quyết việc riêng"}]:[{from:9,to:12,location:after,activity:"việc cá nhân"},{from:15,to:19,location:["park","cafe","shop","home"][i%4],activity:"thời gian cuối tuần"}];
+ for(let d=1;d<=7;d++)out[d]=d>=2&&d<=6?[{from:work,to:end,location:office,activity:"đi làm"},{from:17,to:20,location:after,activity:after==="home"?"nghỉ ngơi":"giải quyết việc riêng"}]:[{from:9,to:12,location:after,activity:"việc cá nhân"},{from:15,to:19,location:["park","cafe","shop","home"][i%4],activity:"thời gian cuối tuần"}];
  return out;
 }
 function createCharacter(data){const p=JSON.parse(JSON.stringify(data));p.relationship=p.relationship||{affection:0,trust:0,understanding:0,closeness:0,respect:0,hurt:0,irritation:0,compatibility:50,willingness_to_continue:50};p.memories=p.memories||[];p.position=p.position||{x:0,z:0};p.emotionalAvailability=p.emotionalAvailability??.65;return p;}
@@ -77,12 +77,12 @@ function interaction(c,state){
  else if(mood==="worried")line=intro+" đang có chuyện phải nghĩ. Câu trả lời có thể ngắn hơn thường ngày.";
  else if(mood==="withdrawn")line=intro+" có vẻ muốn giữ một khoảng riêng hôm nay.";
  else if(mood==="guarded")line=intro+" vẫn lịch sự, nhưng có chút dè dặt từ những chuyện trước đó.";
- else if(hasMemory(c,"player_greeted")||hasMemory(c,"player_shared"))line=intro+" nhận ra Minh. Cuộc trò chuyện tiếp tục từ những lần gặp trước, không phải bắt đầu lại từ đầu.";
+ else if(hasMemory(c,"player_greeted")||hasMemory(c,"player_shared")||hasMemory(c,"player_asked_day"))line=intro+" nhận ra Minh. Cuộc trò chuyện tiếp tục từ những lần gặp trước, không phải bắt đầu lại từ đầu.";
  else line=intro+" đang "+(c.currentActivity||"dành thời gian riêng")+". Hai người có một khoảng ngắn để trò chuyện.";
- if(needsSpace)line+=" Người ấy coi trọng không gian riêng và không thích bị hỏi dồn.";
- if(needsAttention)line+=" Một lời hỏi han chân thành có thể khiến người ấy cảm thấy được quan tâm.";
- if(isIntroverted)line+=" Người ấy thường cần thời gian để thoải mái trong những cuộc trò chuyện.";
- if(isDirect)line+=" Người ấy có xu hướng nói thẳng điều mình nghĩ.";
+ if(needsSpace&&["tired","withdrawn"].includes(mood))line+=" Người ấy nhìn về phía công việc đang dang dở.";
+ if(needsAttention&&hasMemory(c,"player_checked_in"))line+=" Người ấy nhớ lần trước Minh đã hỏi thăm.";
+ if(isIntroverted&&r.trust<5)line+=" Câu chuyện bắt đầu chậm rãi.";
+ if(isDirect&&mood==="focused")line+=" Người ấy nói ngắn gọn rằng còn một việc phải làm.";
  if(hasMemory(c,"player_respected_space"))line+=" Người ấy vẫn nhớ lần trước Minh đã tôn trọng khoảng riêng của mình.";
  const choices=[];
  if(mood==="tired"||mood==="withdrawn"){choices.push(["Hỏi thăm ngắn gọn",{trust:needsAttention?2:1,understanding:2,respect:1,m:"player_checked_in"}],["Để người ấy nghỉ ngơi",{respect:needsSpace?3:2,irritation:-1,m:"player_respected_space"}],["Tiếp tục hỏi chuyện",{affection:-1,irritation:needsSpace?3:2,m:"player_pushed_conversation"}]);}
@@ -92,7 +92,7 @@ function interaction(c,state){
  return{sceneId:"character_"+c.id,title:c.name,text:line,choices};
 }
 function applyRelationship(c,e,day,minute){if(!c||!c.relationship)return;const keys=["affection","trust","understanding","closeness","respect","hurt","irritation","compatibility","willingness_to_continue"];for(const k of keys)if(Number.isFinite(e[k]))c.relationship[k]=clamp((c.relationship[k]||0)+e[k]);if(e.m)record(c,e.m,day,minute,1);}
-function serialize(chars){return chars.map(c=>({id:c.id,energy:c.energy,workload:c.workload,familyPressure:c.familyPressure,socialEnergy:c.socialEnergy,emotionalAvailability:c.emotionalAvailability,mood:c.mood,currentActivity:c.currentActivity,lastAction:c.lastAction,lastDecisionDay:c.lastDecisionDay,independentGoal:c.independentGoal,relationship:c.relationship,memories:c.memories,position:c.position}));}
-function restore(chars,data){if(!Array.isArray(data))return;for(const saved of data){const c=chars.find(x=>x.id===saved.id);if(!c)continue;for(const k of ["energy","workload","familyPressure","socialEnergy","emotionalAvailability","mood","currentActivity","lastAction","lastDecisionDay","independentGoal","relationship","memories","position"])if(saved[k]!==undefined)c[k]=saved[k];}}
+function serialize(chars){return JSON.parse(JSON.stringify(chars.map(c=>({id:c.id,energy:c.energy,workload:c.workload,familyPressure:c.familyPressure,socialEnergy:c.socialEnergy,emotionalAvailability:c.emotionalAvailability,mood:c.mood,currentActivity:c.currentActivity,lastAction:c.lastAction,lastDecisionDay:c.lastDecisionDay,independentGoal:c.independentGoal,relationship:c.relationship,memories:c.memories,position:c.position}))));}
+function restore(chars,data){if(!Array.isArray(data))return;for(const saved of data){const c=chars.find(x=>x.id===saved.id);if(!c)continue;for(const k of ["energy","workload","familyPressure","socialEnergy","emotionalAvailability","mood","currentActivity","lastAction","lastDecisionDay","independentGoal","relationship","memories","position"])if(saved[k]!==undefined)c[k]=JSON.parse(JSON.stringify(saved[k]));}}
 root.CharacterSystem={createLinh,createBackgroundCharacter,scheduleEntry,tick,targetFor,record,interaction,applyRelationship,serialize,restore,hasMemory};
 })(typeof window!=="undefined"?window:globalThis);
