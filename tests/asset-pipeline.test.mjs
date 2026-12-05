@@ -56,12 +56,12 @@ assert.match(gameHtml, /id="character-overlay"/);
 assert.match(gameHtml, /type="importmap"/);
 assert.match(overlay, /loadCharacterAsset/);
 assert.match(overlay, /setMotion\('idle'\)/);
-assert.match(overlay, /state\.walk > 0\.12/);
+assert.match(overlay, /state\.walk\s*>\s*0?\.12/);
 assert.match(gameRuntime, /window\.__lifeVisualBridge=/);
 assert.match(gameRuntime, /__lifeUseImportedCharacters/);
 console.log('Staged live-game Three.js character bridge checks: PASS');
 
-assert.match(overlay, /state\.run \? 'run' : 'walk'/);
+assert.match(overlay, /state\.run\s*\?\s*'run'\s*:\s*'walk'/);
 assert.match(gameRuntime, /run:keys\.has\("shift"\)/);
 
 assert.match(loader, /triangleCount/);
