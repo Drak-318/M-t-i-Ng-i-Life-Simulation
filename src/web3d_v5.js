@@ -80,7 +80,7 @@ window.addEventListener("unhandledrejection",event=>showFatalError(event.reason|
 const DAYS=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"],LIFE_MODE=new URLSearchParams(location.search).get("lifeEngine")==="1"&&!!window.LifeProbability,SAVE=LIFE_MODE?"mot-doi-nguoi-life-probability-v1":"mot-doi-nguoi-web3d-v5";
 let state={day:1,min:462,money:15000000,energy:82,stress:18,confidence:52,trust:0,affection:0,understanding:0,closeness:0,respect:0,hurt:0,memories:[],done:[]};
 let player={x:-26.2,z:14.0,yaw:3.14159,walk:0,visualScale:1.55},destination=null,paused=false,last=performance.now(),anim=0;
-const keys=new Set();let dragging=false,movedMouse=false,lastMouse={x:0,y:0},camYaw=-.95,camPitch=.49,camDist=10.5;
+const keys=new Set();let dragging=false,movedMouse=false,lastMouse={x:0,y:0},camYaw=-1.57,camPitch=.34,camDist=9.5;
 const locations=[
 {id:"home",name:"Nhà Minh",x:-24,z:20,w:11,d:9,h:3.8,c:[.38,.50,.58],kind:"home",info:"Căn hộ của Minh."},
 {id:"office",name:"Văn phòng",x:24,z:19,w:14,d:9,h:4.5,c:[.30,.40,.48],kind:"office",info:"Nơi Minh làm việc."},
@@ -272,7 +272,7 @@ function renderLabels(){
  const mainLabelHeight=window.__lifeUseImportedCharacters?2.0:null;
  add(player.x,mainLabelHeight||2.42*(player.visualScale||1),player.z,"Minh · Bạn","main");
  add(linh.x,mainLabelHeight||2.42*(linh.visualScale||1),linh.z,"Linh","main");
- for(const n of npcs)add(n.x,2.35*(n.visualScale||1),n.z,n.name,"npc");
+ for(const n of npcs)if(Math.hypot(n.x-player.x,n.z-player.z)<5)add(n.x,2.35*(n.visualScale||1),n.z,n.name,"npc");
 }
 let VP=I();
 function safeCamera(target,desired){let t=1;for(let i=1;i<=40;i++){const f=i/40,x=target[0]+(desired[0]-target[0])*f,y=target[1]+(desired[1]-target[1])*f,z=target[2]+(desired[2]-target[2])*f;if(locations.some(p=>p.kind!=="park"&&y<p.h+.3&&Math.abs(x-p.x)<p.w/2+.2&&Math.abs(z-p.z)<p.d/2+.2)){t=Math.max(.12,(i-2)/40);break}}return target.map((v,i)=>v+(desired[i]-v)*t)}
@@ -284,6 +284,9 @@ function neighborhoodDetails(){
   if(p.kind==="office"){for(let k=0;k<5;k++)draw(p.x-3+k*1.5,.13,front-.65,.55,.035,.035,[.92,.92,.86]);}
  }
  for(let x=-34;x<=34;x+=8){if(Math.abs(x)>8){tree(x,7.5);tree(x,-7.5)}}
+ for(const x of [-24,24]){draw(x,.045,9.4,1.35,.045,4.0,[.54,.55,.52]);draw(x,.04,-9.4,1.35,.04,4,[.54,.55,.52]);}
+ for(let x=-34;x<=34;x+=4)for(const z of [-29,29]){draw(x,.15,z,.09,.15,.09,[.55,.56,.51]);draw(x,.23,z,.02,.02,1.9,[.45,.48,.44],1.57);}
+
 }
 
 function render(){resize();anim=performance.now()/1000;gl.viewport(0,0,canvas.width,canvas.height);let h=state.min/1440,night=h<.25||h>.78?1:0;gl.clearColor(.48-.15*night,.64-.17*night,.82-.20*night,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let cp=Math.cos(camPitch),sp=Math.sin(camPitch),cy=Math.cos(camYaw),sy=Math.sin(camYaw),target=[player.x,1.05,player.z],cam=safeCamera(target,[player.x+sy*camDist*cp,2.8+camDist*sp,player.z+cy*camDist*cp]);VP=mul(persp(1.05,canvas.width/canvas.height,.1,160),lookAt(cam,target));gl.uniform3fv(uLight,new Float32Array([-.25,1,.45]));gl.uniform1f(uNight,night);street();locations.forEach(building);parkProps();neighborhoodDetails();for(let v of vehicles)vehicle(v);npcs.forEach(n=>person(n,"npc"));if(!window.__lifeUseImportedCharacters){person(linh,"linh");person(player,"player")}window.__lifeVisualBridge={getSnapshot:()=>({actors:[{id:"minh",x:player.x,z:player.z,yaw:player.yaw,walk:player.walk,run:keys.has("shift")&&player.walk>0.12,scale:player.visualScale||1},{id:"linh",x:linh.x,z:linh.z,yaw:linh.yaw,walk:linh.walk,scale:linh.visualScale||1}],viewProjection:Array.from(VP),camera:{x:cam[0],y:cam[1],z:cam[2]},width:innerWidth,height:innerHeight,day:state.day,minute:state.min,paused})};renderLabels();requestAnimationFrame(render)}
