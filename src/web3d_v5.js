@@ -79,8 +79,8 @@ window.addEventListener("unhandledrejection",event=>showFatalError(event.reason|
 
 const DAYS=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"],LIFE_MODE=new URLSearchParams(location.search).get("lifeEngine")==="1"&&!!window.LifeProbability,SAVE=LIFE_MODE?"mot-doi-nguoi-life-probability-v1":"mot-doi-nguoi-web3d-v5";
 let state={day:1,min:462,money:15000000,energy:82,stress:18,confidence:52,trust:0,affection:0,understanding:0,closeness:0,respect:0,hurt:0,memories:[],done:[]};
-let player={x:-26.2,z:14.0,yaw:0,walk:0,visualScale:1.55},destination=null,paused=false,last=performance.now(),anim=0;
-const keys=new Set();let dragging=false,movedMouse=false,lastMouse={x:0,y:0},camYaw=2.8,camPitch=.34,camDist=5.4;
+let player={x:-26.2,z:14.0,yaw:3.14159,walk:0,visualScale:1.55},destination=null,paused=false,last=performance.now(),anim=0;
+const keys=new Set();let dragging=false,movedMouse=false,lastMouse={x:0,y:0},camYaw=-.95,camPitch=.49,camDist=10.5;
 const locations=[
 {id:"home",name:"Nhà Minh",x:-24,z:20,w:11,d:9,h:3.8,c:[.38,.50,.58],kind:"home",info:"Căn hộ của Minh."},
 {id:"office",name:"Văn phòng",x:24,z:19,w:14,d:9,h:4.5,c:[.30,.40,.48],kind:"office",info:"Nơi Minh làm việc."},
@@ -91,9 +91,9 @@ const locations=[
 ];
 const CharacterSystem=window.CharacterSystem;
 if(!CharacterSystem)throw new Error("CharacterSystem chưa được tải.");
-const npcs=Array.from({length:12},(_,i)=>({...CharacterSystem.createBackgroundCharacter(i),x:-31+(i*11)%62,z:-26+(i*17)%52,yaw:0,visualScale:1.12,goal:["office","cafe","park","shop"][i%4],role:["đi làm","đi cà phê","đi dạo","mua đồ"][i%4],walk:0}));
+const npcs=Array.from({length:12},(_,i)=>({...CharacterSystem.createBackgroundCharacter(i),x:-31+(i*11)%62,z:-26+(i*17)%52,yaw:0,visualScale:.83,goal:["office","cafe","park","shop"][i%4],role:["đi làm","đi cà phê","đi dạo","mua đồ"][i%4],walk:0}));
 const linh={...CharacterSystem.createLinh(),x:-21.8,z:14.0,yaw:2.2,speed:.18,phase:4.1,visualScale:1.55,goal:"cafe",role:"công việc riêng",walk:0};
-player.visualScale=1.55;player.appearance={skin:[.78,.58,.46],hair:[.045,.05,.06],top:[.10,.12,.14],bottom:[.07,.08,.09],shoe:[.08,.09,.10],style:"short",height:1};
+player.visualScale=.88;linh.visualScale=.88;player.appearance={skin:[.78,.58,.46],hair:[.045,.05,.06],top:[.10,.12,.14],bottom:[.07,.08,.09],shoe:[.08,.09,.10],style:"short",height:1};
 const vehicles=Array.from({length:8},(_,i)=>({x:-36+i*10,z:i%2?-2.0:2.0,dir:i%2?1:-1,speed:1.8+(i%3)*.5,color:[[.18,.22,.27],[.55,.17,.16],[.78,.72,.55],[.18,.38,.30]][i%4]}));
 const scenes=[
 [1,"home","Sáng Chủ nhật. Điện thoại nằm trên bàn. Minh không có kế hoạch rõ ràng.",[["Ở nhà nghỉ ngơi",{energy:6,stress:-3,m:"rested"}],["Đi ra ngoài",{energy:-3,m:"went_out"}]]],
@@ -169,7 +169,7 @@ function startFallback(reason){
  fallback.addEventListener("pointerup",()=>drag=false);
  fallback.addEventListener("click",e=>{if(moved){moved=false;return}const s=Math.min(innerWidth/88,innerHeight/68)*zoom;targetTo(cx+(e.clientX-innerWidth/2)/s,cz+(e.clientY-innerHeight/2)/s)});
  fallback.addEventListener("wheel",e=>{zoom=clamp(zoom+(e.deltaY<0?.1:-.1),.65,1.8);e.preventDefault()},{passive:false});
- addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["w","a","s","d","q","e","shift","n","p","l","r"," "].includes(k))e.preventDefault();keys.add(k);if(k==="e")interact();if(k==="n")advance(60);if(k==="p")save();if(k==="l")load();if(k==="r"&&!paused)reset()});
+ addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["w","a","s","d","q","e","f","shift","n","p","l","r"," "].includes(k))e.preventDefault();keys.add(k);if(k==="e"&&!e.repeat)interact();if(k==="n")advance(60);if(k==="p")save();if(k==="l")load();if(k==="r"&&!paused)reset()});
  addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
  $("hour").onclick=()=>{if(!paused)advance(60)};$("save").onclick=save;$("load").onclick=load;
  let fallbackLast=performance.now();
@@ -187,7 +187,7 @@ function shader(t,s){
 try{
  gl=canvas.getContext("webgl",{antialias:true,alpha:false})||canvas.getContext("experimental-webgl");
  if(!gl)throw new Error("Trình duyệt không cấp phát được WebGL context.");
- const vs=`attribute vec3 aPos;attribute vec3 aNor;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vNor;void main(){vec4 w=uModel*vec4(aPos,1.0);vNor=normalize(mat3(uModel)*aNor);gl_Position=uMVP*w;}`;
+ const vs=`attribute vec3 aPos;attribute vec3 aNor;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vNor;void main(){vec3 c0=uModel[0].xyz,c1=uModel[1].xyz,c2=uModel[2].xyz;vNor=normalize(c0*aNor.x/max(dot(c0,c0),0.00001)+c1*aNor.y/max(dot(c1,c1),0.00001)+c2*aNor.z/max(dot(c2,c2),0.00001));gl_Position=uMVP*vec4(aPos,1.0);}`;
  const fs=`precision mediump float;uniform vec3 uColor;uniform vec3 uLight;uniform float uNight;varying vec3 vNor;void main(){float d=max(dot(normalize(vNor),normalize(uLight)),0.0);vec3 c=uColor*(0.62+0.38*d);c*=mix(1.0,0.68,uNight);gl_FragColor=vec4(c,1.0);}`;
  prog=gl.createProgram();if(!prog)throw new Error("WebGL createProgram returned null; glError=0x"+gl.getError().toString(16));
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
@@ -221,7 +221,7 @@ function person(n,type){
  const phase=n.phase||0,cycle=anim*7.4+phase,walk=n.walk||0;
  const stride=Math.sin(cycle)*.30*walk,armSwing=Math.sin(cycle+Math.PI)*.25*walk,bob=Math.abs(Math.sin(cycle))*.035*walk+Math.sin(anim*2.2+phase)*.012;
  const visualScale=n.visualScale||1;const P=(x,y,z,sx,sy,sz,c,yaw=0,pitch=0)=>{const q=local(n,x,y+bob,z);ellipsoid(q.x,q.y,q.z,sx*visualScale,sy*visualScale,sz*visualScale,c,n.yaw+yaw,pitch)};
- const limbPart=(a0,b0,r,c)=>{const A=local(n,a0[0],a0[1]+bob,a0[2]),B=local(n,b0[0],b0[1]+bob,b0[2]),dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z,len=Math.hypot(dx,dy,dz),yaw=Math.atan2(dx,dz),pitch=Math.atan2(Math.hypot(dx,dz),dy);ellipsoid((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,r*visualScale,len*.57*visualScale,r*visualScale,c,yaw,pitch)};
+ const limbPart=(a0,b0,r,c)=>{const A=local(n,a0[0],a0[1]+bob,a0[2]),B=local(n,b0[0],b0[1]+bob,b0[2]),dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z,len=Math.hypot(dx,dy,dz),yaw=Math.atan2(dx,dz),pitch=Math.atan2(Math.hypot(dx,dz),dy);ellipsoid((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,r*visualScale,len*.52,r*visualScale,c,yaw,pitch)};
  P(0,.83*h,0,.255,.20*h,.17,pants);
  P(0,1.12*h,0,.30,.36*h,.19,shirt);
  P(0,1.34*h,-.005,.255,.13*h,.18,shirt);
@@ -264,10 +264,10 @@ function person(n,type){
  if(isLinh)P(.205,1.68*h,-.015,.035,.055,.035,[.72,.78,.84]);
 }
 function resize(){let d=Math.min(devicePixelRatio||1,2),w=Math.floor(innerWidth*d),h=Math.floor(innerHeight*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}
-function project(x,y,z){let a=[x,y,z,1],r=[0,0,0,0];for(let c=0;c<4;c++)for(let rr=0;rr<4;rr++)r[c]+=VP[c*4+rr]*a[rr];if(r[3]<=0)return null;return{x:(r[0]/r[3]*.5+.5)*innerWidth,y:(-.5*r[1]/r[3]+.5)*innerHeight}}
+function project(x,y,z){let a=[x,y,z,1],r=[0,0,0,0];for(let c=0;c<4;c++)for(let rr=0;rr<4;rr++)r[c]+=VP[c*4+rr]*a[rr];if(r[3]<=0||r[2]<-r[3]||r[2]>r[3])return null;return{x:(r[0]/r[3]*.5+.5)*innerWidth,y:(-.5*r[1]/r[3]+.5)*innerHeight}}
 function renderLabels(){
  labels.innerHTML="";
- const add=(x,y,z,name,kind)=>{const q=project(x,y,z);if(!q||q.x<-80||q.x>innerWidth+80||q.y<-30||q.y>innerHeight+30)return;const e=document.createElement("div");e.className="label";e.textContent=name;e.style.left=q.x+"px";e.style.top=q.y+"px";e.style.borderColor=kind==="main"?"#8ed7ff":"#ffffff20";e.style.background=kind==="main"?"#092337eF":"#071018d9";e.style.fontWeight=kind==="main"?"800":"500";labels.appendChild(e)};
+ const add=(x,y,z,name,kind)=>{const q=project(x,y,z);if(!q||q.x<-80||q.x>innerWidth+80||q.y<-30||q.y>innerHeight+30)return;const e=document.createElement("div");e.className="label";e.textContent=name;e.style.left=q.x+"px";e.style.top=q.y+"px";e.style.borderColor=kind==="main"?"#8ed7ff":"#ffffff20";e.style.background=kind==="main"?"#092337eF":"#071018d9";e.style.fontWeight=kind==="main"?"800":"500";e.style.color="#f3f7fa";labels.appendChild(e)};
  for(const p of locations)add(p.x,p.kind==="park"?1:p.h+.7,p.z,p.name,"place");
  const mainLabelHeight=window.__lifeUseImportedCharacters?2.0:null;
  add(player.x,mainLabelHeight||2.42*(player.visualScale||1),player.z,"Minh · Bạn","main");
@@ -275,17 +275,28 @@ function renderLabels(){
  for(const n of npcs)add(n.x,2.35*(n.visualScale||1),n.z,n.name,"npc");
 }
 let VP=I();
-function render(){resize();anim=performance.now()/1000;gl.viewport(0,0,canvas.width,canvas.height);let h=state.min/1440,night=h<.25||h>.78?1:0;gl.clearColor(.48-.15*night,.64-.17*night,.82-.20*night,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let cp=Math.cos(camPitch),sp=Math.sin(camPitch),cy=Math.cos(camYaw),sy=Math.sin(camYaw),cam=[player.x+sy*camDist*cp,2.8+camDist*sp,player.z+cy*camDist*cp];VP=mul(persp(1.05,canvas.width/canvas.height,.1,160),lookAt(cam,[player.x,.8,player.z]));gl.uniform3fv(uLight,new Float32Array([-.25,1,.45]));gl.uniform1f(uNight,night);street();locations.forEach(building);parkProps();for(let v of vehicles)vehicle(v);npcs.forEach(n=>person(n,"npc"));if(!window.__lifeUseImportedCharacters){person(linh,"linh");person(player,"player")}window.__lifeVisualBridge={getSnapshot:()=>({actors:[{id:"minh",x:player.x,z:player.z,yaw:player.yaw,walk:player.walk,run:keys.has("shift")&&player.walk>0.12,scale:player.visualScale||1},{id:"linh",x:linh.x,z:linh.z,yaw:linh.yaw,walk:linh.walk,scale:linh.visualScale||1}],viewProjection:Array.from(VP),camera:{x:cam[0],y:cam[1],z:cam[2]},width:innerWidth,height:innerHeight,day:state.day,minute:state.min,paused})};renderLabels();requestAnimationFrame(render)}
+function safeCamera(target,desired){let t=1;for(let i=1;i<=40;i++){const f=i/40,x=target[0]+(desired[0]-target[0])*f,y=target[1]+(desired[1]-target[1])*f,z=target[2]+(desired[2]-target[2])*f;if(locations.some(p=>p.kind!=="park"&&y<p.h+.3&&Math.abs(x-p.x)<p.w/2+.2&&Math.abs(z-p.z)<p.d/2+.2)){t=Math.max(.12,(i-2)/40);break}}return target.map((v,i)=>v+(desired[i]-v)*t)}
+function neighborhoodDetails(){
+ for(const p of locations){if(p.kind==="park")continue;const front=p.z-p.d/2-1.15;
+  draw(p.x,.065,front,p.w/2+.4,.065,1.15,[.59,.60,.55]);
+  for(const x of [p.x-p.w*.42,p.x+p.w*.42]){draw(x,.23,front,.34,.23,.34,[.46,.35,.26]);ellipsoid(x,.65,front,.37,.46,.37,[.19,.44,.26]);}
+  if(p.kind==="cafe"||p.kind==="restaurant"){draw(p.x,2.45,front,p.w*.43,.10,.85,[.77,.54,.35]);for(let x=-1;x<=1;x++){const a=p.x+x*2.1;draw(a,.73,front-1.25,.07,.73,.07,[.24,.24,.22]);draw(a,.96,front-1.25,.56,.06,.50,[.67,.48,.29]);for(const side of [-1,1]){draw(a+side*.78,.25,front-1.25,.23,.25,.25,[.32,.35,.32]);draw(a+side*.78,.52,front-1.25,.24,.045,.25,[.67,.48,.29]);}}}
+  if(p.kind==="office"){for(let k=0;k<5;k++)draw(p.x-3+k*1.5,.13,front-.65,.55,.035,.035,[.92,.92,.86]);}
+ }
+ for(let x=-34;x<=34;x+=8){if(Math.abs(x)>8){tree(x,7.5);tree(x,-7.5)}}
+}
+
+function render(){resize();anim=performance.now()/1000;gl.viewport(0,0,canvas.width,canvas.height);let h=state.min/1440,night=h<.25||h>.78?1:0;gl.clearColor(.48-.15*night,.64-.17*night,.82-.20*night,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let cp=Math.cos(camPitch),sp=Math.sin(camPitch),cy=Math.cos(camYaw),sy=Math.sin(camYaw),target=[player.x,1.05,player.z],cam=safeCamera(target,[player.x+sy*camDist*cp,2.8+camDist*sp,player.z+cy*camDist*cp]);VP=mul(persp(1.05,canvas.width/canvas.height,.1,160),lookAt(cam,target));gl.uniform3fv(uLight,new Float32Array([-.25,1,.45]));gl.uniform1f(uNight,night);street();locations.forEach(building);parkProps();neighborhoodDetails();for(let v of vehicles)vehicle(v);npcs.forEach(n=>person(n,"npc"));if(!window.__lifeUseImportedCharacters){person(linh,"linh");person(player,"player")}window.__lifeVisualBridge={getSnapshot:()=>({actors:[{id:"minh",x:player.x,z:player.z,yaw:player.yaw,walk:player.walk,run:keys.has("shift")&&player.walk>0.12,scale:player.visualScale||1},{id:"linh",x:linh.x,z:linh.z,yaw:linh.yaw,walk:linh.walk,scale:linh.visualScale||1}],viewProjection:Array.from(VP),camera:{x:cam[0],y:cam[1],z:cam[2]},width:innerWidth,height:innerHeight,day:state.day,minute:state.min,paused})};renderLabels();requestAnimationFrame(render)}
 function targetTo(x,z){destination={x,z};player.yaw=Math.atan2(x-player.x,z-player.z)}
 function blocked(x,z){for(let p of locations){if(p.kind==="park")continue;let hw=p.w/2+.5,hd=p.d/2+.5;if(x>p.x-hw&&x<p.x+hw&&z>p.z-hd&&z<p.z+hd)return true}return false}
-function move(dt){if(paused){player.walk=0;return}let f=(keys.has("w")?1:0)-(keys.has("s")?1:0),str=(keys.has("q")?1:0)-(keys.has("e")?1:0);if(keys.has("a"))player.yaw+=dt*1.9;if(keys.has("d"))player.yaw-=dt*1.9;let sp=(keys.has("shift")?7:4.2)*dt;if(destination&&!f&&!str){let dx=destination.x-player.x,dz=destination.z-player.z,d=Math.hypot(dx,dz);if(d>.7){player.yaw=Math.atan2(dx,dz);f=1}else destination=null}let nx=player.x+Math.sin(player.yaw)*f*sp+Math.cos(player.yaw)*str*sp,nz=player.z+Math.cos(player.yaw)*f*sp-Math.sin(player.yaw)*str*sp;if(!blocked(nx,nz)){player.x=clamp(nx,-38,38);player.z=clamp(nz,-30,30)}player.walk=Math.min(1,Math.hypot(f,str))}
+function move(dt){if(paused){player.walk=0;return}let f=(keys.has("w")?1:0)-(keys.has("s")?1:0),str=(keys.has("q")?1:0)-(keys.has("f")?1:0);if(keys.has("a"))player.yaw+=dt*1.9;if(keys.has("d"))player.yaw-=dt*1.9;let sp=(keys.has("shift")?7:4.2)*dt;if(destination&&!f&&!str){let dx=destination.x-player.x,dz=destination.z-player.z,d=Math.hypot(dx,dz);if(d>.7){player.yaw=Math.atan2(dx,dz);f=1}else destination=null}let nx=player.x+Math.sin(player.yaw)*f*sp+Math.cos(player.yaw)*str*sp,nz=player.z+Math.cos(player.yaw)*f*sp-Math.sin(player.yaw)*str*sp;if(!blocked(nx,nz)){player.x=clamp(nx,-38,38);player.z=clamp(nz,-30,30)}player.walk=Math.min(1,Math.hypot(f,str))}
 function updateNPC(dt){
  if(paused){npcs.forEach(n=>n.walk=0);linh.walk=0;return}
  const hour=state.min/60,actors=[linh,...npcs];
  actors.forEach((n,i)=>{
   const target=CharacterSystem.targetFor(n,locations,state.day,hour);if(!target)return;
   const spread=i===0?0:((i%3)-1)*1.25;
-  const tx=target.x+spread,tz=target.z+((i%2)?1.1:-1.1),dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
+  const place=locations.find(p=>p.x===target.x&&p.z===target.z);const tx=target.x+spread,tz=target.z-(place&&place.kind!=="park"?place.d/2+1.4:0)+((i%2)?.6:-.6),dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
   n.walk=d>1.4?1:0;
   if(d>1.4){const speed=(n.speed||.55)*(n.mood==="tired"?.68:1);n.x+=dx/d*speed*dt;n.z+=dz/d*speed*dt;n.yaw=Math.atan2(dx,dz);}
   n.currentActivity=target.activity;
@@ -295,7 +306,7 @@ function updateVehicles(dt){for(let v of vehicles){v.x+=v.dir*v.speed*dt;if(v.x>
 function updateTarget(){let n=nearPerson(),p=nearLocation();if(n){targetEl.style.display="block";targetEl.textContent=`${n.name} · E / Click để nói chuyện`}else if(p){targetEl.style.display="block";targetEl.textContent=`${p.name} · E / Click để tương tác`}else targetEl.style.display="none"}
 function tick(now){let dt=Math.min(.05,(now-last)/1000);last=now;move(dt);updateNPC(dt);updateVehicles(dt);hud();updateTarget();requestAnimationFrame(tick)}
 function clickWorld(e){if(paused)return;let best=null,bd=55;for(let n of [linh,...npcs]){let q=project(n.x,1.25,n.z);if(q){let d=Math.hypot(q.x-e.clientX,q.y-e.clientY);if(d<bd){bd=d;best=n}}}if(best)return targetTo(best.x,best.z),toast(`Đang đi tới ${best.name}.`);for(let p of locations){let q=project(p.x,p.h+.5,p.z);if(q&&Math.hypot(q.x-e.clientX,q.y-e.clientY)<90)return targetTo(p.x,p.z+(p.d/2+2)),toast(`Đang đi tới ${p.name}.`)} }
-canvas.addEventListener("mousedown",e=>{dragging=true;movedMouse=false;lastMouse={x:e.clientX,y:e.clientY};canvas.classList.add("drag")});addEventListener("mouseup",()=>{dragging=false;canvas.classList.remove("drag")});addEventListener("mousemove",e=>{if(!dragging||paused)return;let dx=e.clientX-lastMouse.x,dy=e.clientY-lastMouse.y;if(Math.abs(dx)+Math.abs(dy)>2)movedMouse=true;camYaw+=dx*.006;camPitch=clamp(camPitch-dy*.004,.22,.68);lastMouse={x:e.clientX,y:e.clientY}});canvas.addEventListener("click",e=>{if(!movedMouse)clickWorld(e)});canvas.addEventListener("wheel",e=>{camDist=clamp(camDist+e.deltaY*.008,6,15)});
+canvas.addEventListener("mousedown",e=>{dragging=true;movedMouse=false;lastMouse={x:e.clientX,y:e.clientY};canvas.classList.add("drag")});addEventListener("mouseup",()=>{dragging=false;canvas.classList.remove("drag")});addEventListener("mousemove",e=>{if(!dragging||paused)return;let dx=e.clientX-lastMouse.x,dy=e.clientY-lastMouse.y;if(Math.abs(dx)+Math.abs(dy)>2)movedMouse=true;camYaw+=dx*.006;camPitch=clamp(camPitch-dy*.004,.22,.68);lastMouse={x:e.clientX,y:e.clientY}});canvas.addEventListener("click",e=>{if(!movedMouse)clickWorld(e)});canvas.addEventListener("wheel",e=>{camDist=clamp(camDist+e.deltaY*.008,6,19)});
 addEventListener("keydown",e=>{let k=e.key.toLowerCase();if(["w","a","s","d","q","e","shift","n","p","l","r"," "].includes(k))e.preventDefault();keys.add(k);if(k==="e")interact();if(k==="n")advance(60);if(k==="p")save();if(k==="l")load();if(k==="r"&&!paused)reset();if(k===" "&&!paused){camYaw=player.yaw+.65;toast("Camera bám theo Minh.")}});addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
 $("hour").onclick=()=>{if(!paused)advance(60)};$("save").onclick=save;$("load").onclick=load;setInterval(()=>{let p=nearLocation();panel.style.display=p?"block":"none";if(p){panelTitle.textContent=p.name;panelBody.textContent=p.info}},250);
 function boot(){hud();requestAnimationFrame(render);requestAnimationFrame(tick)}try{boot()}catch(e){showFatalError(e)}})();
