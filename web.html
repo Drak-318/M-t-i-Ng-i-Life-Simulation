@@ -19,21 +19,21 @@
 <div id="hud"><div class="top"><div class="brand">MỘT ĐỜI NGƯỜI</div><div id="clock"></div></div>
 <div class="chips"><span class="chip">Nguyễn Minh · 24</span><span class="chip" id="loc"></span><span class="chip" id="money"></span><span class="chip" id="energy"></span><span class="chip" id="stress"></span><span class="chip" id="rel"></span></div>
 <div id="cross"><i class="cross1"></i><i class="cross2"></i></div><div id="target"></div>
-<div class="hint">WASD di chuyển · A/D xoay nhân vật · Q/E đi ngang · Kéo chuột xoay camera · Click điểm đến/NPC · E tương tác · N +1 giờ · P lưu · L tải · R chơi lại</div></div>
+<div class="hint">WASD di chuyển · A/D xoay nhân vật · Q/F đi ngang · Kéo chuột xoay camera · Click điểm đến/NPC · E tương tác · N +1 giờ · P lưu · L tải · R chơi lại</div></div>
 <div class="controls"><button class="btn" id="hour">+1 giờ</button><button class="btn" id="save">Lưu</button><button class="btn" id="load">Tải</button></div>
 <div id="panel"><div class="panel-title" id="panelTitle"></div><div class="panel-body" id="panelBody"></div></div><div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="card"><div class="meta" id="meta"></div><div class="text" id="story"></div><div class="choices" id="choices"></div></div></div>
 <div class="error" id="error"><div class="box"><h2>Web 3D MVP gặp lỗi khởi động</h2><p>Bản chơi thử không thể khởi động.</p><pre id="errorText"></pre></div></div>
 <script src="src/character-system.js?v=20261104-11"></script>
 <script src="src/life-probability.js?v=20261205-1"></script>
-<script src="src/web3d_v5.js?v=20261205-1"></script>
+<script src="src/web3d_v5.js?v=20261205-2"></script>
 <script type="module">
 const enabled = new URLSearchParams(location.search).get('threeCharacters') === '1';
 if (enabled) {
-  window.__lifeUseImportedCharacters = true;
+  window.__lifeUseImportedCharacters = false;
   const start = () => import('./src/three-character-overlay.mjs')
     .then(({ attachLifeCharacterOverlay }) => attachLifeCharacterOverlay(document.getElementById('character-overlay')))
-    .then(api => { window.__lifeThreeOverlay = api; window.__lifeThreeOverlayReady = true; })
+    .then(api => { window.__lifeThreeOverlay = api; window.__lifeThreeOverlayReady = true; window.__lifeUseImportedCharacters = true; })
     .catch(error => {
       window.__lifeThreeOverlayError = error.message;
       window.__lifeUseImportedCharacters = false;
